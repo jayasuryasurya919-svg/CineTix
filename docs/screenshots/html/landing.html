@@ -1,0 +1,3611 @@
+﻿<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Eventix - Sistem Pemesanan Tiket Event">
+    <title>Eventix</title>
+    <link rel="icon" href="http://127.0.0.1:8000/images/logo-eventix.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --ct-primary: #3b82f6;
+            --ct-primary-2: #0ea5e9;
+            --ct-text: #0f172a;
+            --ct-muted: #64748b;
+            --ct-border: rgba(15, 23, 42, 0.12);
+            --ct-surface: #ffffff;
+            --ct-surface-2: #f8faff;
+            --ct-nav: rgba(255, 255, 255, 0.95);
+            --ct-bg: linear-gradient(180deg, #f5f8ff 0%, #eef3fb 100%);
+            --ct-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --ct-shadow-strong: 0 18px 46px rgba(15, 23, 42, 0.14);
+            --ct-tint-soft: rgba(59, 130, 246, 0.06);
+        }
+        [data-theme="dark"] {
+            --ct-text: #e2e8f0;
+            --ct-muted: #94a3b8;
+            --ct-border: rgba(148, 163, 184, 0.22);
+            --ct-surface: rgba(10, 20, 38, 0.95);
+            --ct-surface-2: rgba(15, 26, 48, 0.85);
+            --ct-nav: rgba(4, 11, 25, 0.95);
+            --ct-bg:
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 38%),
+                radial-gradient(circle at 85% 75%, rgba(14, 165, 233, 0.1), transparent 35%),
+                linear-gradient(145deg, #020617 0%, #071228 42%, #0b1730 100%);
+            --ct-tint-soft: rgba(59, 130, 246, 0.12);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ct-bg);
+            color: var(--ct-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.22;
+            z-index: -1;
+        }
+        .brand-title { font-family: 'Playfair Display', serif; letter-spacing: 0.5px; }
+        .brand-mark {
+            width: 64px;
+            height: 64px;
+            border-radius: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: #e0f2fe;
+            font-size: 1.05rem;
+            box-shadow: none;
+            border: 0;
+        }
+        .brand-mark img {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            display: block;
+            filter: brightness(0) invert(1);
+        }
+        .theme-toggle-plain {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: var(--ct-text) !important;
+        }
+        .theme-toggle-plain:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.25) !important;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: var(--ct-nav);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--ct-border);
+            padding: 1rem 0;
+            z-index: 1030;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .navbar-toggler {
+            border: none;
+            padding: 0.5rem;
+        }
+        .navbar-toggler:focus { box-shadow: none; }
+        .navbar-toggler i { font-size: 1.5rem; }
+        .nav-link {
+            padding: 0.6rem 1.2rem !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            color: var(--ct-text) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+        .nav-link:hover {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--ct-primary) !important;
+        }
+        .nav-link.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--ct-primary) !important;
+            font-weight: 600;
+        }
+        .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 4px;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--ct-primary), var(--ct-primary-2));
+        }
+        [data-theme="dark"] .nav-link {
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .nav-link:hover,
+        [data-theme="dark"] .nav-link.active {
+            color: #60a5fa !important;
+        }
+        
+        /* Navbar Actions */
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .navbar-actions .btn {
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Notification Dropdown */
+        .notification-dropdown {
+            min-width: 340px;
+            max-width: 380px;
+            border-radius: 16px;
+            border: 1px solid var(--ct-border);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+        }
+        [data-theme="dark"] .notification-dropdown {
+            background: var(--ct-surface);
+            border-color: var(--ct-border);
+        }
+        .notification-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--ct-border);
+        }
+        .notification-item {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--ct-border);
+            transition: background 0.2s ease;
+        }
+        .notification-item:hover {
+            background: rgba(59, 130, 246, 0.06);
+        }
+        .notification-item.unread {
+            background: rgba(59, 130, 246, 0.08);
+        }
+        .notification-footer {
+            padding: 0.75rem 1.25rem;
+            border-top: 1px solid var(--ct-border);
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+        main > .container {
+            max-width: 1280px;
+        }
+        .page-shell {
+            position: relative;
+            padding: clamp(0.75rem, 1vw, 1.15rem);
+            border-radius: 24px;
+            border: 1px solid color-mix(in srgb, var(--ct-border) 85%, transparent);
+            background:
+                linear-gradient(168deg, color-mix(in srgb, var(--ct-surface) 95%, #e2e8f0 5%), var(--ct-surface));
+            box-shadow: var(--ct-shadow-soft);
+            isolation: isolate;
+        }
+        [data-theme="dark"] .page-shell {
+            background:
+                linear-gradient(162deg, rgba(9, 18, 34, 0.92), rgba(13, 27, 49, 0.82));
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+        .page-stack > * + * {
+            margin-top: 1rem;
+        }
+        .page-stack .glass-card,
+        .page-stack .hero,
+        .page-stack .table-responsive,
+        .page-stack .card {
+            animation: fadeIn 0.34s ease both;
+        }
+        .page-stack .glass-card:nth-child(2),
+        .page-stack .hero:nth-child(2),
+        .page-stack .table-responsive:nth-child(2),
+        .page-stack .card:nth-child(2) {
+            animation-delay: 0.04s;
+        }
+        .page-stack .glass-card:nth-child(3),
+        .page-stack .hero:nth-child(3),
+        .page-stack .table-responsive:nth-child(3),
+        .page-stack .card:nth-child(3) {
+            animation-delay: 0.08s;
+        }
+        
+        /* Cards */
+        .glass-card {
+            background:
+                linear-gradient(160deg, color-mix(in srgb, var(--ct-surface) 96%, #1d4ed8 4%), var(--ct-surface));
+            border: 1px solid var(--ct-border);
+            box-shadow: var(--ct-shadow-soft);
+            border-radius: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.11);
+        }
+        .page-title,
+        .section-title {
+            letter-spacing: -0.01em;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-2));
+            border: none;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+        }
+        .btn-outline-light {
+            border-color: rgba(15, 23, 42, 0.2);
+            color: #0f172a;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .btn-outline-light:hover {
+            background: rgba(59, 130, 246, 0.15);
+            color: #0f172a;
+            border-color: var(--ct-primary);
+        }
+        [data-theme="dark"] .btn-outline-light {
+            border-color: var(--ct-border);
+            color: var(--ct-text);
+            background: var(--ct-surface-2);
+        }
+        [data-theme="dark"] .btn-outline-light:hover {
+            color: #fff;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e8f5 100%);
+            border: 1px solid var(--ct-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+        }
+        [data-theme="dark"] .hero {
+            background:
+                radial-gradient(circle at 70% 15%, rgba(59, 130, 246, 0.12), transparent 35%),
+                linear-gradient(120deg, rgba(10, 20, 38, 0.88), rgba(17, 32, 59, 0.82));
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+        
+        /* Poster */
+        .poster-box {
+            width: 100%;
+            max-width: 100px;
+            height: 140px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .poster-box.poster-feature {
+            width: 100%;
+            height: 220px;
+            max-width: none;
+        }
+        .poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+        
+        /* Pills */
+        .pill {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            display: inline-block;
+        }
+        [data-theme="dark"] .pill {
+            background: rgba(59, 130, 246, 0.12);
+            color: #93c5fd;
+        }
+        
+        /* Tables */
+        .table {
+            color: var(--ct-text);
+        }
+        [data-theme="dark"] .table {
+            color: #e2e8f0;
+        }
+        .table thead th {
+            color: var(--ct-muted);
+            border-color: var(--ct-border);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            background: color-mix(in srgb, var(--ct-surface) 92%, #1d4ed8 8%);
+        }
+        [data-theme="dark"] .table thead th {
+            color: #94a3b8;
+            background: rgba(30, 41, 59, 0.78);
+        }
+        .table tbody td {
+            border-color: var(--ct-border);
+            background: color-mix(in srgb, var(--ct-surface) 97%, #1d4ed8 3%);
+        }
+        .table tbody tr:hover td { background: var(--ct-tint-soft); }
+        [data-theme="dark"] .table tbody td { background: rgba(15, 23, 42, 0.72); }
+        [data-theme="dark"] .table tbody tr:hover td { background: rgba(59, 130, 246, 0.12); }
+        .table-responsive {
+            border: 1px solid var(--ct-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+            background: color-mix(in srgb, var(--ct-surface) 96%, #1d4ed8 4%);
+        }
+        [data-theme="dark"] .table-responsive {
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+        
+        /* Forms */
+        .form-control,
+        .form-select {
+            background: var(--ct-surface-2);
+            color: var(--ct-text);
+            border-color: var(--ct-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--ct-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            background: var(--ct-surface-2);
+            color: var(--ct-text);
+        }
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            background-color: rgba(30, 41, 59, 0.95);
+            color: #f8fafc;
+        }
+        .form-control::placeholder { color: var(--ct-muted); }
+        [data-theme="dark"] .form-control::placeholder { color: #64748b; }
+        .form-text { color: #64748b; }
+        [data-theme="dark"] .form-text { color: #94a3b8; }
+        :is(.btn, .form-control, .form-select, .nav-link, .dropdown-item):focus-visible {
+            outline: 2px solid color-mix(in srgb, var(--ct-primary) 65%, white 35%);
+            outline-offset: 2px;
+        }
+        
+        /* Pagination */
+        .pagination .page-link {
+            color: var(--ct-text);
+            background-color: var(--ct-surface);
+            border-color: var(--ct-border);
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, var(--ct-primary), #4f46e5);
+            border-color: transparent;
+        }
+        
+        /* Badges */
+        .badge.bg-info-subtle {
+            background: rgba(59, 130, 246, 0.15) !important;
+            color: var(--ct-primary);
+        }
+        
+        /* List Group */
+        .list-group-item {
+            background: transparent;
+            border-color: var(--ct-border);
+            color: var(--ct-text);
+            padding: 1rem 0;
+        }
+        
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--ct-border);
+            color: var(--ct-muted);
+            padding: 1.5rem 0;
+            background: var(--ct-surface);
+            box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.08);
+        }
+        
+        /* Section Title */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Alert */
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .dropdown-menu {
+            border-radius: 14px;
+            border-color: var(--ct-border);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+        }
+        [data-theme="dark"] .dropdown-menu {
+            background: rgba(15, 23, 42, 0.96);
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+        .alert-success { background: rgba(16, 185, 129, 0.15); color: #059669; }
+        [data-theme="dark"] .alert-success { color: #34d399; }
+        .alert-danger { background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+        [data-theme="dark"] .alert-danger { color: #f87171; }
+        .alert-warning { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+        [data-theme="dark"] .alert-warning { color: #fbbf24; }
+        .alert-info { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
+        [data-theme="dark"] .alert-info { color: #60a5fa; }
+        
+        /* Theme Toggle */
+        #themeToggle {
+            transition: all 0.2s ease;
+        }
+        #themeToggle:hover { transform: scale(1.02); }
+        
+        /* ==================== ANDROID RESPONSIVE STYLES ==================== */
+        
+        /* Tablet & Desktop */
+        @media (max-width: 991.98px) {
+            .hero { padding: 1.5rem; }
+            .glass-card { border-radius: 16px; }
+            .notification-dropdown {
+                min-width: 300px;
+                max-width: 340px;
+            }
+        }
+        
+        /* Mobile Landscape & Tablet Portrait */
+        @media (max-width: 767.98px) {
+            main { padding: 1rem 0; }
+            .page-shell {
+                padding: 0.65rem;
+                border-radius: 16px;
+            }
+            .hero { 
+                padding: 1rem;
+                border-radius: 16px;
+            }
+            .hero .display-5 { font-size: 1.25rem !important; }
+            .hero .display-6 { font-size: 1.5rem !important; }
+            .poster-box.poster-feature { height: 160px; }
+            .poster-box { 
+                max-width: 80px; 
+                height: 110px; 
+            }
+            .glass-card { 
+                padding: 0.875rem;
+                border-radius: 12px;
+            }
+            .btn-mobile-block { width: 100%; margin-bottom: 0.5rem; }
+            .table-responsive { border-radius: 12px; }
+            .navbar-actions {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.5rem;
+            }
+            .navbar-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .notification-dropdown {
+                min-width: 280px;
+                max-width: 100%;
+                width: calc(100vw - 2rem);
+            }
+            .nav-link {
+                padding: 0.75rem 1rem !important;
+                border-radius: 8px;
+                margin-bottom: 0.25rem;
+            }
+            .nav-link i {
+                font-size: 1.1rem;
+                margin-right: 0.5rem;
+            }
+            .pill {
+                padding: 0.3rem 0.75rem;
+                font-size: 0.75rem;
+            }
+            .section-title {
+                font-size: 1.1rem;
+            }
+            .form-control, .form-select {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.875rem;
+            }
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+            .btn-lg {
+                padding: 0.625rem 1.25rem;
+                font-size: 0.9375rem;
+            }
+        }
+        
+        /* Mobile Portrait - Android Phones */
+        @media (max-width: 575.98px) {
+            .page-shell {
+                border-radius: 12px;
+            }
+            .navbar-brand { font-size: 1.1rem; }
+            .navbar-toggler {
+                padding: 0.375rem;
+            }
+            .navbar-toggler i {
+                font-size: 1.25rem;
+            }
+            .dropdown-menu { 
+                width: 100%;
+                border-radius: 12px;
+            }
+            .hero { 
+                padding: 0.875rem;
+                border-radius: 12px;
+            }
+            .hero .g-4 { gap: 0.75rem !important; }
+            .hero h1, .hero .display-4, .hero .display-5, .hero .display-6 {
+                font-size: 1.25rem !important;
+                line-height: 1.4;
+            }
+            .hero p {
+                font-size: 0.875rem !important;
+            }
+            .poster-box.poster-feature { height: 140px; }
+            .poster-box { 
+                max-width: 70px; 
+                height: 95px; 
+            }
+            .glass-card { 
+                padding: 0.75rem;
+                border-radius: 10px;
+            }
+            .notification-dropdown {
+                min-width: auto;
+                width: calc(100vw - 1.5rem);
+                margin: 0 0.75rem;
+            }
+            .notification-header,
+            .notification-item,
+            .notification-footer {
+                padding: 0.75rem 1rem;
+            }
+            .table {
+                font-size: 0.8125rem;
+            }
+            .table thead th {
+                font-size: 0.6875rem;
+                padding: 0.625rem 0.5rem;
+            }
+            .table tbody td {
+                padding: 0.625rem 0.5rem;
+            }
+            .pagination .page-link {
+                padding: 0.375rem 0.625rem;
+                font-size: 0.8125rem;
+            }
+            .alert {
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+            }
+            .footer {
+                padding: 1rem 0;
+                font-size: 0.75rem;
+            }
+            .list-group-item {
+                padding: 0.75rem 0;
+            }
+        }
+        
+        /* Small Android Phones */
+        @media (max-width: 360px) {
+            .navbar-brand { font-size: 1rem; }
+            .hero { 
+                padding: 0.75rem;
+                border-radius: 10px;
+            }
+            .hero h1, .hero .display-4, .hero .display-5, .hero .display-6 {
+                font-size: 1.1rem !important;
+            }
+            .hero p {
+                font-size: 0.8125rem !important;
+            }
+            .poster-box.poster-feature { height: 120px; }
+            .poster-box { 
+                max-width: 60px; 
+                height: 80px; 
+            }
+            .glass-card { 
+                padding: 0.625rem;
+                border-radius: 8px;
+            }
+            .btn-lg {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+            .pill {
+                padding: 0.25rem 0.625rem;
+                font-size: 0.6875rem;
+            }
+            .section-title {
+                font-size: 1rem;
+            }
+            .form-control, .form-select {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+            .table {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Android Landscape Mode */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .navbar {
+                padding: 0.5rem 0;
+            }
+            .hero {
+                padding: 0.75rem;
+            }
+            .poster-box.poster-feature { height: 100px; }
+            main {
+                padding: 0.75rem 0;
+            }
+        }
+        
+        /* Touch-friendly for Android */
+        @media (pointer: coarse) {
+            .btn, .nav-link, .form-control, .form-select {
+                min-height: 44px;
+            }
+            .navbar-toggler {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .notification-item {
+                min-height: 44px;
+            }
+            .page-link {
+                min-height: 36px;
+                min-width: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+        
+        /* Text Muted */
+        .text-muted { color: var(--ct-muted) !important; }
+        [data-theme="light"] .text-muted { color: #526277 !important; }
+        [data-theme="light"] .text-light,
+        [data-theme="light"] .text-white {
+            color: #0f172a !important;
+        }
+        [data-theme="dark"] .text-muted {
+            color: #b4c0d3 !important;
+        }
+        [data-theme="dark"] .text-secondary,
+        [data-theme="dark"] .text-body-secondary {
+            color: #cbd5e1 !important;
+        }
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .modal-content {
+            background: var(--ct-surface);
+            border-color: var(--ct-border);
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .card-header,
+        [data-theme="dark"] .card-footer {
+            background: rgba(15, 23, 42, 0.84) !important;
+            border-color: var(--ct-border);
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .bg-white {
+            background: rgba(15, 23, 42, 0.84) !important;
+        }
+        [data-theme="dark"] .text-dark,
+        [data-theme="dark"] .text-black {
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .input-group-text {
+            background: rgba(30, 41, 59, 0.84);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #cbd5e1;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--ct-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--ct-muted); }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+                <a class="navbar-brand brand-title d-flex align-items-center gap-2" href="http://127.0.0.1:8000">
+            <span class="brand-mark">
+                <img src="http://127.0.0.1:8000/images/logo-eventix.svg" alt="Eventix">
+            </span>
+            <span>Eventix</span>
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar" aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="userNavbar">
+                        
+            <!-- Main Navigation -->
+            <ul class="navbar-nav mx-auto align-items-lg-center">
+                                    <li class="nav-item">
+                        <a class="nav-link active" href="http://127.0.0.1:8000">
+                            <i class="bi bi-house-door d-lg-none"></i>
+                            <span>Beranda</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="http://127.0.0.1:8000/showtimes">
+                            <i class="bi bi-calendar-event d-lg-none"></i>
+                            <span>Showtimes</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="http://127.0.0.1:8000/user/login">
+                            <i class="bi bi-box-arrow-in-right d-lg-none"></i>
+                            <span>Login</span>
+                        </a>
+                    </li>
+                            </ul>
+            
+            <!-- Right Actions -->
+            <div class="navbar-actions ms-lg-3 mt-3 mt-lg-0">
+                                    <!-- Guest Actions -->
+                    <button class="btn theme-toggle-plain" type="button" id="themeToggle" aria-label="Toggle tema">
+                        <i class="bi bi-moon-stars me-1"></i>
+                        <span class="theme-label">Dark</span>
+                    </button>
+                            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+                                <div class="page-shell fade-in">
+            <div class="page-stack">
+                
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="http://127.0.0.1:8000" class="text-decoration-none">
+                <i class="bi-house-door"></i>
+            </a>
+        </li>
+        
+                                    <li class="breadcrumb-item active" aria-current="page">
+                    Beranda
+                </li>
+                        </ol>
+</nav>
+
+<style>
+.breadcrumb {
+    --bs-breadcrumb-margin-bottom: 0;
+    --bs-breadcrumb-divider: '';
+    font-size: 0.875rem;
+    padding: 0.5rem 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    color: var(--ct-muted, #64748b);
+    font-weight: 600;
+    padding: 0 0.5rem;
+}
+
+.breadcrumb-item a {
+    color: var(--ct-primary, #3b82f6);
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--ct-primary-2, #0ea5e9);
+}
+
+.breadcrumb-item.active {
+    color: var(--ct-muted, #64748b);
+    font-weight: 500;
+}
+
+[data-theme="dark"] .breadcrumb-item a {
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .breadcrumb-item a:hover {
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .breadcrumb-item.active {
+    color: #94a3b8;
+}
+</style>
+
+
+<section class="landing-shell bg-luminous fade-in">
+    <section class="public-hero section-block reveal hero-section">
+                            <div class="hero-video">
+                <video autoplay muted loop playsinline>
+                                                                <source src="http://127.0.0.1:8000/videos/event-preview.mp4" type="video/mp4">
+                                    </video>
+            </div>
+                <div class="row g-5 align-items-start">
+            <div class="col-xl-8">
+                <span class="hero-pill">
+                    <i class="bi bi-dot"></i>Eventix &bull; Pemesanan Resmi
+                </span>
+                <h1 class="hero-title mt-4 mb-4">Pesan Tiket Event Cepat, Rapi, dan Bebas Antre.</h1>
+                
+                
+                <form action="http://127.0.0.1:8000/showtimes" method="GET" class="search-form" role="search">
+    <div class="search-wrapper position-relative">
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="bi bi-search"></i>
+            </span>
+            <input 
+                type="search" 
+                name="q"
+                class="form-control search-input" 
+                placeholder="Cari event favoritmu..."
+                aria-label="Pencarian"
+                autocomplete="off"
+                data-min-chars="2"
+                data-suggestions-url="http://127.0.0.1:8000/search/suggestions"
+            >
+            <button class="btn btn-primary" type="submit">
+                Cari
+            </button>
+        </div>
+        
+        <!-- Search Suggestions Dropdown -->
+        <div class="search-suggestions position-absolute top-100 start-0 end-0 mt-2 bg-white rounded-3 shadow-lg overflow-hidden d-none" style="z-index: 1000; max-height: 400px; overflow-y: auto;">
+            <!-- Content loaded via AJAX -->
+        </div>
+    </div>
+</form>
+
+<style>
+.search-wrapper {
+    max-width: 600px;
+}
+
+.search-input:focus {
+    border-color: var(--ct-primary, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.search-suggestions {
+    border: 1px solid var(--ct-border, #e2e8f0);
+}
+
+.search-suggestions .suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: var(--ct-text, #0f172a);
+    transition: background-color 0.15s ease;
+    border-bottom: 1px solid var(--ct-border, #e2e8f0);
+}
+
+.search-suggestions .suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.search-suggestions .suggestion-item:hover {
+    background-color: rgba(59, 130, 246, 0.08);
+}
+
+.search-suggestions .suggestion-item i {
+    font-size: 1.1rem;
+    color: var(--ct-primary, #3b82f6);
+}
+
+.search-suggestions .suggestion-item .text {
+    flex: 1;
+}
+
+.search-suggestions .suggestion-item .type-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--ct-primary, #3b82f6);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .search-suggestions {
+    background: rgba(15, 23, 42, 0.98);
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+[data-theme="dark"] .search-suggestions .suggestion-item {
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .search-suggestions .suggestion-item:hover {
+    background: rgba(124, 107, 255, 0.15);
+}
+
+[data-theme="dark"] .search-suggestions .suggestion-item i {
+    color: #a78bfa;
+}
+
+[data-theme="dark"] .search-suggestions .suggestion-item .type-badge {
+    background: rgba(124, 107, 255, 0.2);
+    color: #a78bfa;
+}
+
+.loading-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.no-results {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--ct-muted, #64748b);
+}
+</style>
+
+
+                
+                <div class="action-group d-flex flex-wrap gap-3 mb-4 mt-4">
+                    <a class="btn btn-primary btn-lg" href="http://127.0.0.1:8000/showtimes">
+                        <i class="bi bi-calendar-event me-2"></i>Lihat Jadwal
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="http://127.0.0.1:8000/user/login">
+                        <i class="bi bi-person me-2"></i>Login User
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="http://127.0.0.1:8000/user/register">
+                        <i class="bi bi-person-plus me-2"></i>Daftar
+                    </a>
+                    <a class="btn btn-outline-light btn-lg btn-admin" href="http://127.0.0.1:8000/admin/login">
+                        <i class="bi bi-shield-lock me-2"></i>Admin
+                    </a>
+                </div>
+                <p class="hero-copy mb-0">
+                    Nikmati pengalaman pemesanan tiket yang modern dan efisien untuk berbagai event.
+                    Kelola reservasi Anda dengan mudah dan dapatkan tiket digital langsung di genggaman.
+                </p>
+                <div class="trust-row mt-4">
+                    <span class="trust-chip"><i class="bi bi-shield-check"></i>Transaksi Aman</span>
+                    <span class="trust-chip"><i class="bi bi-lightning-charge"></i>Konfirmasi Cepat</span>
+                    <span class="trust-chip"><i class="bi bi-qr-code-scan"></i>E-ticket Instan</span>
+                </div>
+                                    <div class="quick-filter mt-4">
+                        <span class="quick-label">Kota Populer:</span>
+                        <div class="quick-chips">
+                            <a class="quick-chip" href="http://127.0.0.1:8000/showtimes">Semua</a>
+                                                            <a class="quick-chip" href="http://127.0.0.1:8000/showtimes?kota=Bandung">Bandung</a>
+                                                            <a class="quick-chip" href="http://127.0.0.1:8000/showtimes?kota=Jakarta">Jakarta</a>
+                                                            <a class="quick-chip" href="http://127.0.0.1:8000/showtimes?kota=Tangerang">Tangerang</a>
+                                                    </div>
+                    </div>
+                            </div>
+
+            <div class="col-xl-4">
+                <div class="hero-stat-card">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h2 class="mb-0 fs-3 fw-semibold">
+                            <span class="status-dot"></span>Eventix Web
+                        </h2>
+                        <span class="hero-badge">Realtime</span>
+                    </div>
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <div class="hero-stat-number stat-blue">7</div>
+                            <div class="hero-stat-label">Event</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="hero-stat-number stat-cyan">5</div>
+                            <div class="hero-stat-label">Studio</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="hero-stat-number stat-violet">73</div>
+                            <div class="hero-stat-label">Sesi</div>
+                        </div>
+                    </div>
+                    <hr class="hero-separator">
+                    <p class="hero-stat-copy mb-0">Sistem real-time yang membantu mengelola event dengan efisien.</p>
+                </div>
+                            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal steps-section">
+        <div class="section-head text-center mb-4">
+            <h2 class="section-title">Tiga langkah, tiket langsung aman di inbox.</h2>
+            <p class="section-subtitle">Pilih event, pilih sesi, dan bayar sekali. Sistem kami mengurus sisanya.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">01</div>
+                    <h3>Pilih Event & Venue</h3>
+                    <p class="mb-0">Filter kota, venue, dan tanggal yang paling pas untukmu.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">02</div>
+                    <h3>Pilih Sesi & Kelas</h3>
+                    <p class="mb-0">Lihat ketersediaan kursi dan detail kelas tiket secara realtime.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">03</div>
+                    <h3>Bayar & Terima E-Ticket</h3>
+                    <p class="mb-0">Unggah bukti pembayaran, tiket langsung siap dipakai.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal trend-section">
+        <div class="trend-card">
+            <div>
+                <span class="section-kicker">Trend Live</span>
+                <h2 class="trend-title">Pemesanan terus bergerak real-time.</h2>
+                <p class="trend-subtitle">Pantau aktivitas booking untuk event favoritmu.</p>
+            </div>
+            <div class="trend-stat">
+                <div class="trend-value" data-trend-count>73</div>
+                <div class="trend-label">Sesi aktif hari ini</div>
+            </div>
+        </div>
+    </section>
+
+            <section class="section-block reveal featured-section">
+            <div class="section-head text-center mb-4">
+                <span class="section-kicker featured-kicker">Pilihan Minggu Ini</span>
+                <h2 class="section-title">Featured Events yang lagi hype.</h2>
+                <p class="section-subtitle">Kurasi event terpopuler dengan visual, genre, dan durasi yang lengkap.</p>
+            </div>
+            <div class="featured-wrap featured-wrap--overlay">
+                <button class="featured-nav" type="button" data-featured-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="featured-track" id="featuredTrack">
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/spotlight.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">K-Drama OST Live</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Musik</span>
+                                    <span><i class="bi bi-clock"></i>140 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>SU</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Konser Klasik Orchestra: Night Edition</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Musik Klasik</span>
+                                    <span><i class="bi bi-clock"></i>150 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>SU</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Workshop Digital Marketing: Sprint</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Edukasi</span>
+                                    <span><i class="bi bi-clock"></i>240 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>SU</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/video-cover.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Future Tech Expo: Showcase</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Teknologi</span>
+                                    <span><i class="bi bi-clock"></i>360 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>SU</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/spotlight.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Stand Up Comedy Night: Prime Set</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Komedi</span>
+                                    <span><i class="bi bi-clock"></i>120 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>17+</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Festival Film Indie: Pilihan Kurator</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Film</span>
+                                    <span><i class="bi bi-clock"></i>210 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>13+</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                            <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">Konser Pop Nusantara Vol. 3</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>Musik</span>
+                                    <span><i class="bi bi-clock"></i>180 menit</span>
+                                    <span><i class="bi bi-shield-check"></i>SU</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                                    </div>
+                <button class="featured-nav" type="button" data-featured-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    
+            <section class="section-block reveal upcoming-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Jadwal paling dekat dengan lokasi terbaik.</h2>
+                <p class="section-subtitle">Sesi terdekat yang siap dipesan hari ini.</p>
+            </div>
+            <div class="carousel-wrap upcoming-wrap">
+                <button class="featured-nav carousel-nav" type="button" data-upcoming-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="upcoming-track" id="upcomingTrack">
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Konser Pop Nusantara Vol. 3</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Jakarta</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>Jakarta Convention Center</span>
+                                    <span><i class="bi bi-clock"></i>10:00:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">SU</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Festival Film Indie: Pilihan Kurator</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Jakarta</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>Jakarta Convention Center</span>
+                                    <span><i class="bi bi-clock"></i>10:30:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">13+</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/spotlight.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Stand Up Comedy Night: Prime Set</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Tangerang</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>ICE BSD</span>
+                                    <span><i class="bi bi-clock"></i>11:00:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">17+</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/video-cover.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Future Tech Expo: Showcase</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Tangerang</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>ICE BSD</span>
+                                    <span><i class="bi bi-clock"></i>11:30:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">SU</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Workshop Digital Marketing: Sprint</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Bandung</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>Gedung Serbaguna Bandung</span>
+                                    <span><i class="bi bi-clock"></i>12:00:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">SU</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="upcoming-card">
+                            <div class="upcoming-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="upcoming-body">
+                                <div class="upcoming-title">Konser Klasik Orchestra: Night Edition</div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-geo-alt"></i>Bandung</span>
+                                    <span><i class="bi bi-calendar3"></i>18 Mar 2026</span>
+                                </div>
+                                <div class="upcoming-meta">
+                                    <span><i class="bi bi-building"></i>Gedung Serbaguna Bandung</span>
+                                    <span><i class="bi bi-clock"></i>17:00:00</span>
+                                </div>
+                                <div class="upcoming-actions">
+                                    <span class="upcoming-chip">SU</span>
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                </div>
+                            </div>
+                        </article>
+                                    </div>
+                <button class="featured-nav carousel-nav" type="button" data-upcoming-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    
+            <section class="section-block reveal popular-section">
+            <div class="section-head text-center mb-4">
+                <span class="section-kicker">Paling Laris</span>
+                <h2 class="section-title">Event dengan pemesanan tertinggi.</h2>
+                <p class="section-subtitle">Pilihan terbaik berdasarkan jumlah booking terbaru.</p>
+            </div>
+            <div class="carousel-wrap popular-wrap">
+                <button class="featured-nav carousel-nav" type="button" data-popular-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="popular-track" id="popularTrack">
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">Konser Pop Nusantara Vol. 3</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Musik</span>
+                                    <span><i class="bi bi-people"></i>10 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">SU</span>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">Festival Film Indie: Pilihan Kurator</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Film</span>
+                                    <span><i class="bi bi-people"></i>8 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">13+</span>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/video-cover.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">Future Tech Expo: Showcase</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Teknologi</span>
+                                    <span><i class="bi bi-people"></i>8 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">SU</span>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/spotlight.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">K-Drama OST Live</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Musik</span>
+                                    <span><i class="bi bi-people"></i>8 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">SU</span>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/citynight.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">Workshop Digital Marketing: Sprint</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Edukasi</span>
+                                    <span><i class="bi bi-people"></i>7 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">SU</span>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('http://localhost/images/preview/crowd.svg');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title">Konser Klasik Orchestra: Night Edition</div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i>Musik Klasik</span>
+                                    <span><i class="bi bi-people"></i>6 booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="http://127.0.0.1:8000/showtimes">Lihat Jadwal</a>
+                                    <span class="popular-chip">SU</span>
+                                </div>
+                            </div>
+                        </article>
+                                    </div>
+                <button class="featured-nav carousel-nav" type="button" data-popular-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    
+            <section class="section-block reveal city-section">
+            <div class="section-head text-center mb-4">
+                <span class="section-kicker">Kota Favorit</span>
+                <h2 class="section-title">Event ramai di kota-kota ini.</h2>
+                <p class="section-subtitle">Pilih kota untuk melihat jadwal terdekat.</p>
+            </div>
+            <div class="carousel-wrap city-wrap">
+                                <button class="featured-nav carousel-nav" type="button" data-city-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="city-track" id="cityTrack">
+                                    <a class="city-card city-card--featured" style="--city-gradient: linear-gradient(135deg, rgba(30, 64, 175, 0.85), rgba(6, 182, 212, 0.7));" href="http://127.0.0.1:8000/showtimes?kota=Jakarta">
+                        <span class="city-badge">Favorit</span>
+                        <div class="city-name">Jakarta</div>
+                        <div class="city-meta">
+                            <span><i class="bi bi-building"></i>1 venue</span>
+                            <span><i class="bi bi-calendar3"></i>31 sesi</span>
+                        </div>
+                    </a>
+                                    <a class="city-card city-card--featured" style="--city-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.85), rgba(99, 102, 241, 0.7));" href="http://127.0.0.1:8000/showtimes?kota=Tangerang">
+                        <span class="city-badge">Favorit</span>
+                        <div class="city-name">Tangerang</div>
+                        <div class="city-meta">
+                            <span><i class="bi bi-building"></i>1 venue</span>
+                            <span><i class="bi bi-calendar3"></i>29 sesi</span>
+                        </div>
+                    </a>
+                                    <a class="city-card city-card--featured" style="--city-gradient: linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(56, 189, 248, 0.7));" href="http://127.0.0.1:8000/showtimes?kota=Bandung">
+                        <span class="city-badge">Favorit</span>
+                        <div class="city-name">Bandung</div>
+                        <div class="city-meta">
+                            <span><i class="bi bi-building"></i>1 venue</span>
+                            <span><i class="bi bi-calendar3"></i>13 sesi</span>
+                        </div>
+                    </a>
+                                </div>
+                <button class="featured-nav carousel-nav" type="button" data-city-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    
+    <section class="section-block reveal preview-section">
+        <div class="glass-card overflow-hidden preview-card">
+            <div class="preview-head">
+                <div>
+                    <span class="preview-kicker">Preview Eventix</span>
+                    <p class="preview-subtitle mb-0">Cuplikan suasana event dan pengalaman booking yang lebih cepat.</p>
+                </div>
+                                    <div class="preview-controls">
+                        <div class="preview-dots">
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="0" class="preview-dot active" aria-label="Slide 1" aria-current="true"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="1" class="preview-dot " aria-label="Slide 2" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="2" class="preview-dot " aria-label="Slide 3" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="3" class="preview-dot " aria-label="Slide 4" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="4" class="preview-dot " aria-label="Slide 5" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="5" class="preview-dot " aria-label="Slide 6" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="6" class="preview-dot " aria-label="Slide 7" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="7" class="preview-dot " aria-label="Slide 8" aria-current="false"></button>
+                                                            <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="8" class="preview-dot " aria-label="Slide 9" aria-current="false"></button>
+                                                    </div>
+                        <button class="preview-nav-btn" type="button" data-bs-target="#previewCarousel" data-bs-slide="prev" aria-label="Sebelumnya">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button class="preview-nav-btn" type="button" data-bs-target="#previewCarousel" data-bs-slide="next" aria-label="Berikutnya">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                            </div>
+
+            <div id="previewCarousel" class="carousel slide preview-carousel" data-bs-pause="hover">
+
+                <div class="carousel-inner">
+                                            <div class="carousel-item active">
+                                                            <video class="w-100 d-block preview-media preview-video"  poster="http://127.0.0.1:8000/images/preview/video-cover.svg"  controls preload="metadata" playsinline muted>
+                                                                            <source src="http://127.0.0.1:8000/videos/event-preview.mp4?v=1772510173" type="video/mp4">
+                                                                    </video>
+                                <div class="preview-time" data-preview-time>00:00 / --:--</div>
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Preview Eventix</h3>
+                                <p class="mb-0">Pengalaman booking event yang cepat dan modern.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://127.0.0.1:8000/images/preview/spotlight.svg" alt="Spotlight Stage" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Spotlight Stage</h3>
+                                <p class="mb-0">Temukan event terbaik dari berbagai kota.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://127.0.0.1:8000/images/preview/crowd.svg" alt="Live Crowd" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Live Crowd</h3>
+                                <p class="mb-0">Booking tiket lebih cepat tanpa antre panjang.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://127.0.0.1:8000/images/preview/citynight.svg" alt="City Event Night" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">City Event Night</h3>
+                                <p class="mb-0">Pilih jadwal, kelas tiket, lalu bayar dalam satu alur.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://localhost/images/preview/spotlight.svg" alt="K-Drama OST Live" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">K-Drama OST Live</h3>
+                                <p class="mb-0">Jelajahi event terbaru dan pilih sesi terbaikmu.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://localhost/images/preview/crowd.svg" alt="Konser Klasik Orchestra: Night Edition" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Konser Klasik Orchestra: Night Edition</h3>
+                                <p class="mb-0">Jelajahi event terbaru dan pilih sesi terbaikmu.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://localhost/images/preview/citynight.svg" alt="Workshop Digital Marketing: Sprint" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Workshop Digital Marketing: Sprint</h3>
+                                <p class="mb-0">Jelajahi event terbaru dan pilih sesi terbaikmu.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://localhost/images/preview/video-cover.svg" alt="Future Tech Expo: Showcase" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Future Tech Expo: Showcase</h3>
+                                <p class="mb-0">Jelajahi event terbaru dan pilih sesi terbaikmu.</p>
+                            </div>
+                        </div>
+                                            <div class="carousel-item ">
+                                                            <img src="http://localhost/images/preview/spotlight.svg" alt="Stand Up Comedy Night: Prime Set" class="w-100 d-block preview-media preview-image" loading="lazy">
+                                                        <div class="preview-caption">
+                                <h3 class="mb-1">Stand Up Comedy Night: Prime Set</h3>
+                                <p class="mb-0">Jelajahi event terbaru dan pilih sesi terbaikmu.</p>
+                            </div>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal testimonial-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">Testimoni</span>
+            <h2 class="section-title">Pengunjung suka pengalaman booking di Eventix.</h2>
+            <p class="section-subtitle">Cerita nyata dari pengguna yang sudah menggunakan Eventix.</p>
+        </div>
+        <div class="testimonial-wrap">
+            <button class="featured-nav testimonial-nav" type="button" data-testimonial-nav="prev" aria-label="Sebelumnya">
+                <i class="bi bi-arrow-left"></i>
+            </button>
+            <div class="testimonial-track">
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Checkout cepat, e-ticket langsung masuk. Sangat membantu waktu event ramai."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">AR</div>
+                    <div>
+                        <div class="name">Ari Rahman</div>
+                        <div class="role">Pengunjung</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Tampilan jadwalnya rapi, gampang pilih sesi tanpa takut bentrok."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">DN</div>
+                    <div>
+                        <div class="name">Dina Nur</div>
+                        <div class="role">Penonton event</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Verifikasi pembayaran cepat. Tidak perlu antri panjang lagi."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">MS</div>
+                    <div>
+                        <div class="name">Made Santika</div>
+                        <div class="role">User Eventix</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block reveal faq-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Pertanyaan yang sering ditanyakan.</h2>
+            <p class="section-subtitle">Jawaban cepat untuk hal yang paling sering ditanya.</p>
+        </div>
+        <div class="faq-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="faqSearch" placeholder="Cari pertanyaan...">
+        </div>
+        <div class="accordion faq-accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOneBody" aria-expanded="true" aria-controls="faqOneBody">
+                        Bagaimana cara mendapatkan e-ticket?
+                    </button>
+                </h2>
+                <div id="faqOneBody" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Setelah pembayaran dikonfirmasi admin, e-ticket otomatis tersedia di dashboard Anda.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwoBody" aria-expanded="false" aria-controls="faqTwoBody">
+                        Apakah bisa ganti jadwal?
+                    </button>
+                </h2>
+                <div id="faqTwoBody" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Hubungi admin sebelum jadwal dimulai. Perubahan bergantung kebijakan event.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThreeBody" aria-expanded="false" aria-controls="faqThreeBody">
+                        Bagaimana cara menggunakan voucher?
+                    </button>
+                </h2>
+                <div id="faqThreeBody" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Masukkan kode voucher saat checkout dan sistem akan menghitung potongannya otomatis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFourBody" aria-expanded="false" aria-controls="faqFourBody">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faqFourBody" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Data Anda dilindungi dengan keamanan berlapis dan akses terverifikasi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal feature-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-primary-soft rounded-3 me-3">
+                            <i class="bi bi-stars text-primary"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Kenapa Eventix?</h3>
+                    </div>
+                    <p class="text-muted mb-4">Dibangun untuk venue dengan kebutuhan operasional yang cepat dan akurat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Kelola event, studio, dan kelas tiket</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Riwayat pemesanan otomatis</li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Pencegahan tiket ganda</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-info-soft rounded-3 me-3">
+                            <i class="bi bi-lightning-charge text-info"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Fitur Utama</h3>
+                    </div>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Dashboard admin real-time</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Pemesanan terintegrasi</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Laporan mudah diunduh</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Antarmuka responsif</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-success-soft rounded-3 me-3">
+                            <i class="bi bi-headset text-success"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Dukungan</h3>
+                    </div>
+                    <p class="text-muted mb-4">Tim kami siap membantu implementasi dan training admin.</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-envelope-fill me-2 text-success"></i>
+                        <span>support@eventix.test</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-whatsapp me-2 text-success"></i>
+                        <span>+62 812-0000-0000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal cta-section">
+        <div class="cta-shell">
+            <div class="cta-copy">
+                <span class="section-kicker">Siap Mulai?</span>
+                <h2 class="cta-title">Buka jadwal event terbaik hari ini.</h2>
+                <p class="cta-subtitle">Jelajahi berbagai event, booking dalam hitungan menit, dan gunakan e-ticket tanpa antre.</p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-primary btn-lg" href="http://127.0.0.1:8000/showtimes">
+                    <i class="bi bi-calendar-event me-2"></i>Jelajah Jadwal
+                </a>
+                <a class="btn btn-outline-light btn-lg" href="http://127.0.0.1:8000/user/register">
+                    <i class="bi bi-person-plus me-2"></i>Buat Akun
+                </a>
+            </div>
+        </div>
+    </section>
+</section>
+
+<style>
+.landing-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    position: relative;
+    isolation: isolate;
+    padding: clamp(0.85rem, 1vw, 1.25rem);
+    border-radius: 28px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: linear-gradient(145deg, rgba(2, 6, 23, 0.55), rgba(8, 20, 44, 0.35));
+    box-shadow:
+        inset 0 1px 0 rgba(148, 163, 184, 0.15),
+        0 24px 60px rgba(2, 6, 23, 0.35);
+}
+.landing-shell::before,
+.landing-shell::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(36px);
+    z-index: -1;
+    pointer-events: none;
+}
+.landing-shell::before {
+    width: 280px;
+    height: 280px;
+    top: -70px;
+    right: -60px;
+    background: rgba(59, 130, 246, 0.22);
+}
+.landing-shell::after {
+    width: 220px;
+    height: 220px;
+    left: -50px;
+    bottom: 40px;
+    background: rgba(6, 182, 212, 0.16);
+}
+.landing-shell.bg-elegant {
+    background:
+        radial-gradient(circle at 14% 14%, rgba(125, 211, 252, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.12), transparent 34%),
+        linear-gradient(148deg, rgba(3, 8, 24, 0.64), rgba(12, 24, 52, 0.45));
+}
+.landing-shell.bg-elegant::before {
+    background: rgba(56, 189, 248, 0.2);
+}
+.landing-shell.bg-elegant::after {
+    background: rgba(37, 99, 235, 0.16);
+}
+.landing-shell.bg-aurora {
+    background:
+        radial-gradient(circle at 18% 16%, rgba(34, 211, 238, 0.2), transparent 34%),
+        radial-gradient(circle at 86% 78%, rgba(99, 102, 241, 0.2), transparent 36%),
+        radial-gradient(circle at 52% 108%, rgba(16, 185, 129, 0.16), transparent 30%),
+        linear-gradient(145deg, rgba(2, 6, 23, 0.58), rgba(15, 23, 42, 0.4));
+}
+.landing-shell.bg-aurora::before {
+    background: rgba(34, 211, 238, 0.2);
+}
+.landing-shell.bg-aurora::after {
+    background: rgba(99, 102, 241, 0.18);
+}
+.landing-shell.bg-cinematic {
+    background:
+        radial-gradient(circle at 16% 14%, rgba(251, 146, 60, 0.16), transparent 34%),
+        radial-gradient(circle at 84% 78%, rgba(236, 72, 153, 0.14), transparent 36%),
+        linear-gradient(152deg, rgba(7, 10, 24, 0.7), rgba(20, 24, 45, 0.55));
+}
+.landing-shell.bg-cinematic::before {
+    background: rgba(251, 146, 60, 0.2);
+}
+.landing-shell.bg-cinematic::after {
+    background: rgba(236, 72, 153, 0.16);
+}
+.landing-shell.bg-luminous {
+    background:
+        radial-gradient(circle at 10% 12%, rgba(14, 165, 233, 0.24), transparent 34%),
+        radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.2), transparent 30%),
+        radial-gradient(circle at 78% 84%, rgba(16, 185, 129, 0.16), transparent 28%),
+        linear-gradient(150deg, rgba(4, 9, 24, 0.68), rgba(10, 25, 53, 0.5));
+}
+.landing-shell.bg-luminous::before {
+    background: rgba(56, 189, 248, 0.22);
+}
+.landing-shell.bg-luminous::after {
+    background: rgba(129, 140, 248, 0.2);
+}
+.section-block {
+    margin: 0;
+    padding: 0.6rem 0;
+    border-radius: 20px;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    background: linear-gradient(160deg, rgba(10, 18, 38, 0.62), rgba(8, 20, 44, 0.45));
+    box-shadow: 0 18px 36px rgba(2, 6, 23, 0.2);
+}
+.public-hero.section-block {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: clamp(1.1rem, 1vw + 1rem, 2rem) 0;
+}
+.section-head {
+    max-width: 760px;
+    margin-inline: auto;
+}
+.section-kicker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    gap: 0.4rem;
+}
+.section-kicker::before,
+.section-kicker::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.5);
+    border: 1px solid rgba(56, 189, 248, 0.6);
+    display: inline-block;
+}
+.featured-section .section-title {
+    font-size: clamp(2.2rem, 3.4vw, 3.4rem);
+    margin-top: 0.9rem;
+}
+.featured-kicker {
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    gap: 0.6rem;
+    background: rgba(14, 165, 233, 0.2);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.featured-kicker::before,
+.featured-kicker::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.9);
+    border: 0;
+}
+.section-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+    margin-top: 0.85rem;
+}
+.section-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+}
+.step-card {
+    height: 100%;
+    border-radius: 20px;
+    padding: 1.6rem;
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.8), rgba(10, 25, 53, 0.75));
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    box-shadow: 0 16px 30px rgba(2, 6, 23, 0.25);
+}
+.step-card h3 {
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.step-card p {
+    color: rgba(226, 232, 240, 0.75);
+}
+.step-index {
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+}
+.featured-wrap {
+    display: grid;
+    align-items: stretch;
+}
+.featured-wrap--overlay {
+    position: relative;
+    padding: 0 2.8rem;
+}
+.featured-wrap--overlay .featured-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+.featured-wrap--overlay .featured-nav[data-featured-nav="prev"] {
+    left: 0.4rem;
+}
+.featured-wrap--overlay .featured-nav[data-featured-nav="next"] {
+    right: 0.4rem;
+}
+.carousel-wrap {
+    position: relative;
+    display: grid;
+    align-items: stretch;
+    padding: 0 3.1rem;
+}
+.carousel-wrap .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(8, 16, 34, 0.9);
+    box-shadow: 0 12px 22px rgba(2, 6, 23, 0.4);
+    line-height: 1;
+    font-size: 1.05rem;
+}
+.carousel-wrap .carousel-nav[data-upcoming-nav="prev"],
+.carousel-wrap .carousel-nav[data-popular-nav="prev"] {
+    left: 0.4rem;
+}
+.carousel-wrap .carousel-nav[data-upcoming-nav="next"],
+.carousel-wrap .carousel-nav[data-popular-nav="next"] {
+    right: 0.4rem;
+}
+.city-wrap .carousel-nav[data-city-nav="prev"] {
+    left: -0.6rem;
+}
+.city-wrap .carousel-nav[data-city-nav="next"] {
+    right: -0.6rem;
+}
+.featured-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 1fr);
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0 0.9rem;
+    scrollbar-gutter: stable both-edges;
+}
+.featured-track::-webkit-scrollbar {
+    height: 8px;
+}
+.featured-track::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.4);
+}
+.upcoming-track,
+.popular-track,
+.city-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 1fr);
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0 0.9rem;
+    scrollbar-gutter: stable both-edges;
+}
+.upcoming-track::-webkit-scrollbar,
+.popular-track::-webkit-scrollbar,
+.city-track::-webkit-scrollbar {
+    height: 8px;
+}
+.upcoming-track::-webkit-scrollbar-thumb,
+.popular-track::-webkit-scrollbar-thumb,
+.city-track::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.4);
+}
+.featured-card {
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.featured-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.featured-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.featured-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+}
+.featured-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.featured-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.9rem;
+}
+.featured-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.featured-nav {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(6, 14, 32, 0.8);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 10px 20px rgba(2, 6, 23, 0.35);
+}
+.featured-nav:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(30, 41, 59, 0.8);
+}
+.featured-card .btn {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.upcoming-card {
+    height: 100%;
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.upcoming-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.upcoming-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.upcoming-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.upcoming-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.upcoming-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.65rem;
+}
+.upcoming-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.upcoming-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: auto;
+}
+.upcoming-actions .btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.upcoming-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: #facc15;
+    align-self: flex-start;
+}
+.popular-card {
+    height: 100%;
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.popular-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.popular-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.popular-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.popular-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.popular-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.9rem;
+}
+.popular-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.popular-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: auto;
+}
+.popular-actions .btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.popular-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: #facc15;
+    align-self: flex-start;
+}
+.city-card {
+    scroll-snap-align: start;
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.75), rgba(12, 26, 52, 0.7));
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.city-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.25);
+}
+.city-card--featured {
+    position: relative;
+    overflow: hidden;
+    padding: 1.35rem 1.4rem 1.5rem;
+    border-radius: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: var(--city-gradient);
+    box-shadow: 0 20px 36px rgba(2, 6, 23, 0.35);
+}
+.city-card--featured::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18), transparent 55%);
+    opacity: 0.7;
+    pointer-events: none;
+}
+.city-card--featured::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+}
+.city-card--featured .city-name,
+.city-card--featured .city-meta {
+    position: relative;
+    z-index: 1;
+}
+.city-card--featured .city-meta {
+    color: rgba(226, 232, 240, 0.9);
+}
+.city-card--featured:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 46px rgba(2, 6, 23, 0.45);
+}
+.city-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.6rem;
+}
+.city-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+}
+.city-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+}
+.city-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.testimonial-wrap {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    gap: 0.75rem;
+    align-items: stretch;
+}
+.testimonial-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 1fr);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.4rem;
+    scrollbar-gutter: stable both-edges;
+}
+.testimonial-nav {
+    min-width: 44px;
+}
+.testimonial-card {
+    scroll-snap-align: start;
+    border-radius: 18px;
+    padding: 1.4rem;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(12, 26, 52, 0.84));
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    box-shadow: 0 16px 30px rgba(2, 6, 23, 0.25);
+}
+.testimonial-stars {
+    color: #facc15;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+}
+.testimonial-user {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+.testimonial-user .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #7c6bff, #4ea3ff);
+    color: #fff;
+    font-weight: 700;
+}
+.testimonial-user .name {
+    font-weight: 700;
+}
+.testimonial-user .role {
+    font-size: 0.8rem;
+    color: rgba(226, 232, 240, 0.65);
+}
+.faq-search {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto 1rem;
+}
+.faq-search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(226, 232, 240, 0.7);
+}
+.faq-search input {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    background: rgba(15, 23, 42, 0.7);
+    color: #e2e8f0;
+    padding: 0.6rem 1rem 0.6rem 2.6rem;
+}
+.faq-search input::placeholder {
+    color: rgba(226, 232, 240, 0.6);
+}
+.faq-accordion .accordion-item {
+    border: 0;
+    background: transparent;
+    margin-bottom: 0.8rem;
+}
+.faq-accordion .accordion-button {
+    border-radius: 14px !important;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.86), rgba(12, 26, 52, 0.82));
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: #e2e8f0;
+    font-weight: 700;
+}
+.faq-accordion .accordion-button:not(.collapsed) {
+    box-shadow: none;
+    border-color: rgba(56, 189, 248, 0.55);
+}
+.faq-accordion .accordion-body {
+    border-radius: 0 0 14px 14px;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    border-top: none;
+    background: rgba(15, 23, 42, 0.6);
+    color: rgba(226, 232, 240, 0.8);
+}
+.trend-card {
+    border-radius: 24px;
+    padding: 1.6rem 2rem;
+    background: linear-gradient(135deg, rgba(7, 15, 36, 0.9), rgba(12, 34, 63, 0.85));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+.trend-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+    margin: 0.6rem 0 0.4rem;
+}
+.trend-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+    max-width: 520px;
+}
+.trend-stat {
+    min-width: 200px;
+    text-align: right;
+}
+.trend-value {
+    font-size: clamp(2rem, 2vw + 1rem, 3rem);
+    font-weight: 800;
+    color: #38bdf8;
+}
+.trend-label {
+    color: rgba(226, 232, 240, 0.7);
+}
+.public-hero {
+    min-height: auto;
+    padding: clamp(1.1rem, 1vw + 1rem, 2rem) 0;
+    position: relative;
+    overflow: hidden;
+}
+.hero-video {
+    position: absolute;
+    inset: -12% -8%;
+    z-index: 0;
+    opacity: 0.35;
+    pointer-events: none;
+}
+.hero-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.public-hero > .row {
+    position: relative;
+    z-index: 1;
+}
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgba(59, 130, 246, 0.5);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    color: #93c5fd;
+    background: rgba(30, 64, 175, 0.18);
+}
+.hero-pill .bi {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+.hero-title {
+    font-family: "DM Sans", sans-serif;
+    font-size: clamp(2rem, 4.8vw, 4.7rem);
+    line-height: 1.08;
+    font-weight: 700;
+    max-width: 820px;
+    letter-spacing: -0.02em;
+}
+.hero-copy {
+    max-width: 860px;
+    font-size: clamp(1rem, 0.8vw + 0.75rem, 1.45rem);
+    color: rgba(226, 232, 240, 0.72);
+}
+.trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+.trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    color: #cbd5f5;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.trust-chip i {
+    font-size: 1rem;
+    color: #38bdf8;
+}
+.quick-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+.quick-label {
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.85);
+}
+.quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+.quick-chip {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e2e8f0;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    background: rgba(15, 23, 42, 0.6);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.quick-chip:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(30, 41, 59, 0.8);
+}
+.action-group .btn {
+    min-width: 158px;
+}
+.landing-shell .btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.landing-shell .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(2, 6, 23, 0.25);
+}
+.hero-stat-card {
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(17, 32, 63, 0.92), rgba(14, 28, 58, 0.88));
+    border: 1px solid rgba(37, 99, 235, 0.45);
+    padding: 1.75rem;
+    box-shadow: 0 20px 48px rgba(6, 10, 24, 0.35);
+    animation: floaty 8s ease-in-out infinite;
+}
+.promo-stack {
+    display: grid;
+    gap: 0.9rem;
+}
+.promo-card {
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.9), rgba(12, 26, 52, 0.86));
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 16px 28px rgba(2, 6, 23, 0.25);
+}
+.promo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+.promo-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+    background: #facc15;
+}
+.promo-value {
+    font-weight: 700;
+    color: #38bdf8;
+}
+.promo-title {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+.promo-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.6);
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+.promo-cap {
+    color: rgba(226, 232, 240, 0.75);
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+.promo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.8rem;
+}
+.status-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 0.5rem;
+}
+.hero-badge {
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(14, 116, 144, 0.35);
+    color: #bfdbfe;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+}
+.hero-stat-number {
+    font-size: clamp(2rem, 1vw + 1.6rem, 3.8rem);
+    line-height: 1;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.stat-blue { color: #60a5fa; }
+.stat-cyan { color: #22d3ee; }
+.stat-violet { color: #a78bfa; }
+.hero-stat-label {
+    color: rgba(226, 232, 240, 0.78);
+    font-size: 0.95rem;
+}
+.hero-separator {
+    border-color: rgba(148, 163, 184, 0.25);
+    margin: 1.4rem 0;
+}
+.hero-stat-copy {
+    color: rgba(148, 163, 184, 0.92);
+    text-align: center;
+}
+.preview-card {
+    border: 1px solid var(--ct-border);
+    max-width: 1220px;
+    margin-inline: auto;
+    padding: 0.85rem;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(15, 23, 42, 0.2));
+}
+.preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0.2rem 0.8rem 0.2rem;
+}
+.preview-kicker {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #93c5fd;
+    background: rgba(30, 64, 175, 0.26);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+}
+.preview-subtitle {
+    margin-top: 0.35rem;
+    color: rgba(203, 213, 225, 0.9);
+    font-size: 0.92rem;
+}
+.preview-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.preview-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+}
+.preview-dot {
+    width: 7px;
+    height: 7px;
+    border: 0;
+    border-radius: 999px;
+    opacity: 0.55;
+    background: rgba(191, 219, 254, 0.95);
+}
+.preview-dot.active {
+    opacity: 1;
+    transform: scale(1.2);
+}
+.preview-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.preview-nav-btn:hover {
+    border-color: rgba(96, 165, 250, 0.55);
+    background: rgba(30, 41, 59, 0.72);
+}
+.preview-carousel .carousel-item {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.preview-media {
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    max-height: min(54vh, 560px);
+}
+.preview-video {
+    filter: brightness(1.06) contrast(1.07) saturate(1.08);
+    transform: translateZ(0);
+}
+.preview-caption {
+    position: absolute;
+    inset: 1rem 1rem auto 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.22), rgba(2, 6, 23, 0.74));
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+    backdrop-filter: blur(2px);
+}
+.preview-caption h3 {
+    font-size: clamp(1rem, 1.1vw, 1.35rem);
+    font-weight: 700;
+}
+.preview-caption p {
+    color: rgba(226, 232, 240, 0.9);
+    font-size: 0.92rem;
+}
+.preview-time {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 3;
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #e2e8f0;
+    background: rgba(2, 6, 23, 0.64);
+    border: 1px solid rgba(148, 163, 184, 0.38);
+}
+.feature-card {
+    border: 1px solid var(--ct-border);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.1);
+    border-color: var(--ct-primary);
+}
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+.feature-icon i {
+    font-size: 1.25rem !important;
+}
+.feature-card:hover .feature-icon {
+    transform: scale(1.08);
+}
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+}
+.feature-list li i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.bg-primary-soft { background: rgba(59, 130, 246, 0.15); }
+.bg-info-soft { background: rgba(6, 182, 212, 0.15); }
+.bg-success-soft { background: rgba(16, 185, 129, 0.15); }
+
+@keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.cta-shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.8rem, 2vw + 1rem, 2.6rem);
+    border-radius: 24px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, rgba(7, 15, 36, 0.9), rgba(12, 34, 63, 0.85));
+    box-shadow: 0 24px 50px rgba(2, 6, 23, 0.35);
+}
+.cta-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+    margin: 0.7rem 0 0.6rem;
+}
+.cta-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+    max-width: 520px;
+}
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+[data-theme="light"] .landing-shell {
+    gap: 1.25rem;
+    border-color: rgba(59, 130, 246, 0.2);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(241, 245, 249, 0.88));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 18px 44px rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .section-block {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(59, 130, 246, 0.18);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .public-hero.section-block {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+[data-theme="light"] .landing-shell.bg-elegant {
+    background:
+        radial-gradient(circle at 11% 14%, rgba(147, 197, 253, 0.34), transparent 36%),
+        radial-gradient(circle at 90% 84%, rgba(125, 211, 252, 0.28), transparent 34%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.9));
+}
+[data-theme="light"] .landing-shell.bg-elegant::before {
+    background: rgba(59, 130, 246, 0.16);
+}
+[data-theme="light"] .landing-shell.bg-elegant::after {
+    background: rgba(14, 165, 233, 0.13);
+}
+[data-theme="light"] .landing-shell.bg-aurora {
+    background:
+        radial-gradient(circle at 12% 16%, rgba(103, 232, 249, 0.34), transparent 35%),
+        radial-gradient(circle at 88% 80%, rgba(165, 180, 252, 0.32), transparent 36%),
+        radial-gradient(circle at 50% 108%, rgba(134, 239, 172, 0.26), transparent 32%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.95), rgba(240, 249, 255, 0.92));
+}
+[data-theme="light"] .landing-shell.bg-aurora::before {
+    background: rgba(34, 211, 238, 0.16);
+}
+[data-theme="light"] .landing-shell.bg-aurora::after {
+    background: rgba(99, 102, 241, 0.14);
+}
+[data-theme="light"] .landing-shell.bg-cinematic {
+    background:
+        radial-gradient(circle at 14% 16%, rgba(254, 215, 170, 0.35), transparent 34%),
+        radial-gradient(circle at 86% 82%, rgba(251, 207, 232, 0.33), transparent 35%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.9));
+}
+[data-theme="light"] .landing-shell.bg-cinematic::before {
+    background: rgba(251, 146, 60, 0.15);
+}
+[data-theme="light"] .landing-shell.bg-cinematic::after {
+    background: rgba(236, 72, 153, 0.13);
+}
+[data-theme="light"] .landing-shell.bg-luminous {
+    background:
+        radial-gradient(circle at 11% 14%, rgba(125, 211, 252, 0.38), transparent 36%),
+        radial-gradient(circle at 84% 16%, rgba(165, 180, 252, 0.32), transparent 32%),
+        radial-gradient(circle at 78% 88%, rgba(134, 239, 172, 0.28), transparent 30%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.97), rgba(239, 246, 255, 0.93));
+}
+[data-theme="light"] .landing-shell.bg-luminous::before {
+    background: rgba(14, 165, 233, 0.16);
+}
+[data-theme="light"] .landing-shell.bg-luminous::after {
+    background: rgba(99, 102, 241, 0.14);
+}
+[data-theme="light"] .public-hero {
+    min-height: auto;
+}
+[data-theme="light"] .hero-title {
+    color: #0f172a;
+}
+[data-theme="light"] .hero-pill {
+    color: #1e40af;
+    background: rgba(191, 219, 254, 0.45);
+    border-color: rgba(59, 130, 246, 0.35);
+}
+[data-theme="light"] .hero-copy {
+    color: #475569;
+}
+[data-theme="light"] .trust-chip {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .trust-chip i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .quick-label {
+    color: #334155;
+}
+[data-theme="light"] .quick-chip {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .quick-chip:hover {
+    background: rgba(191, 219, 254, 0.5);
+}
+[data-theme="light"] .section-kicker {
+    background: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .section-kicker::before,
+[data-theme="light"] .section-kicker::after {
+    background: rgba(59, 130, 246, 0.35);
+    border-color: rgba(59, 130, 246, 0.4);
+}
+[data-theme="light"] .section-subtitle {
+    color: #475569;
+}
+[data-theme="light"] .step-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .step-card p {
+    color: #475569;
+}
+[data-theme="light"] .featured-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .featured-title {
+    color: #0f172a;
+}
+[data-theme="light"] .featured-meta {
+    color: #475569;
+}
+[data-theme="light"] .featured-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .featured-nav {
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(148, 163, 184, 0.4);
+}
+[data-theme="light"] .upcoming-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .upcoming-title {
+    color: #0f172a;
+}
+[data-theme="light"] .upcoming-meta {
+    color: #475569;
+}
+[data-theme="light"] .upcoming-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .popular-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .popular-title {
+    color: #0f172a;
+}
+[data-theme="light"] .popular-meta {
+    color: #475569;
+}
+[data-theme="light"] .popular-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .city-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #0f172a;
+}
+[data-theme="light"] .city-meta {
+    color: #475569;
+}
+[data-theme="light"] .city-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .testimonial-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .testimonial-user .role {
+    color: #64748b;
+}
+[data-theme="light"] .faq-search i {
+    color: #64748b;
+}
+[data-theme="light"] .faq-search input {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .faq-accordion .accordion-button {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #0f172a;
+}
+[data-theme="light"] .faq-accordion .accordion-body {
+    background: #ffffff;
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #475569;
+}
+[data-theme="light"] .trend-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(226, 232, 240, 0.85));
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .trend-subtitle,
+[data-theme="light"] .trend-label {
+    color: #475569;
+}
+[data-theme="light"] .cta-shell {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(226, 232, 240, 0.85));
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .cta-subtitle {
+    color: #475569;
+}
+[data-theme="light"] .hero-stat-card {
+    background: #ffffff;
+    border-color: rgba(59, 130, 246, 0.3);
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .promo-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .promo-title {
+    color: #0f172a;
+}
+[data-theme="light"] .promo-code {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+}
+[data-theme="light"] .promo-cap,
+[data-theme="light"] .promo-footer {
+    color: #475569;
+}
+[data-theme="light"] .hero-stat-card h2 {
+    color: #0f172a;
+}
+[data-theme="light"] .hero-badge {
+    color: #0c4a6e;
+    background: rgba(14, 116, 144, 0.14);
+    border-color: rgba(14, 116, 144, 0.28);
+}
+[data-theme="light"] .stat-blue { color: #2563eb; }
+[data-theme="light"] .stat-cyan { color: #0891b2; }
+[data-theme="light"] .stat-violet { color: #7c3aed; }
+[data-theme="light"] .hero-stat-label {
+    color: #334155;
+}
+[data-theme="light"] .hero-stat-copy {
+    color: #475569;
+}
+[data-theme="light"] .preview-caption {
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.74), rgba(248, 250, 252, 0.96));
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #0f172a;
+}
+[data-theme="light"] .preview-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(248, 250, 252, 0.9));
+}
+[data-theme="light"] .preview-kicker {
+    color: #1d4ed8;
+    background: rgba(191, 219, 254, 0.55);
+    border-color: rgba(59, 130, 246, 0.35);
+}
+[data-theme="light"] .preview-subtitle {
+    color: #334155;
+}
+[data-theme="light"] .preview-caption p {
+    color: #334155;
+}
+[data-theme="light"] .preview-time {
+    color: #0f172a;
+    background: rgba(248, 250, 252, 0.92);
+    border-color: rgba(148, 163, 184, 0.42);
+}
+[data-theme="light"] .preview-dots {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: rgba(148, 163, 184, 0.3);
+}
+[data-theme="light"] .preview-dot {
+    background: #475569;
+}
+[data-theme="light"] .preview-nav-btn {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(148, 163, 184, 0.4);
+}
+[data-theme="light"] .feature-card h3,
+[data-theme="light"] .feature-card span {
+    color: #0f172a;
+}
+[data-theme="light"] .feature-card .text-muted,
+[data-theme="light"] .feature-card .feature-list li {
+    color: #334155 !important;
+}
+[data-theme="light"] .bg-primary-soft { background: rgba(59, 130, 246, 0.1); }
+[data-theme="light"] .bg-info-soft { background: rgba(6, 182, 212, 0.1); }
+[data-theme="light"] .bg-success-soft { background: rgba(16, 185, 129, 0.1); }
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-shell * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .public-hero {
+        min-height: auto;
+    }
+}
+@media (max-width: 991.98px) {
+    .hero-title {
+        max-width: 100%;
+    }
+    .hero-copy {
+        max-width: 100%;
+    }
+}
+@media (max-width: 575.98px) {
+    .landing-shell {
+        gap: 1rem;
+        padding: 0.7rem;
+        border-radius: 18px;
+    }
+    .section-block {
+        padding: 0.35rem 0.6rem;
+    }
+    .section-title {
+        font-size: 1.35rem;
+    }
+    .section-subtitle {
+        font-size: 0.85rem;
+        display: none;
+    }
+    .hero-copy {
+        font-size: 0.95rem;
+    }
+    .trust-row,
+    .quick-filter {
+        gap: 0.45rem;
+    }
+    .action-group .btn.btn-lg {
+        width: 100%;
+    }
+    .hero-stat-card {
+        padding: 1.25rem;
+    }
+    .promo-card {
+        padding: 0.85rem;
+    }
+    .promo-stack {
+        display: none;
+    }
+    .btn-admin {
+        display: none;
+    }
+    .preview-section,
+    .testimonial-section,
+    .faq-section,
+    .trend-section {
+        display: none;
+    }
+    .featured-card,
+    .popular-card,
+    .upcoming-card {
+        border-radius: 14px;
+    }
+    .upcoming-section .col-md-6:nth-child(n+3),
+    .popular-section .col-md-6:nth-child(n+3),
+    .city-section .city-card:nth-child(n+5) {
+        display: none;
+    }
+    .testimonial-section .testimonial-card:nth-child(n+3) {
+        display: none;
+    }
+    .preview-caption {
+        inset: 0.6rem 0.6rem auto 0.6rem;
+        padding: 0.65rem 0.75rem;
+    }
+    .preview-caption p {
+        font-size: 0.83rem;
+    }
+    .preview-media {
+        max-height: 240px;
+    }
+    .preview-time {
+        top: 0.6rem;
+        right: 0.6rem;
+        font-size: 0.74rem;
+        padding: 0.28rem 0.55rem;
+    }
+    .preview-card {
+        padding: 0.55rem;
+    }
+    .preview-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+    .preview-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .featured-wrap {
+        grid-template-columns: 1fr;
+    }
+    .featured-wrap--overlay {
+        padding: 0;
+    }
+    .carousel-wrap {
+        padding: 0;
+    }
+    .featured-nav {
+        display: none;
+    }
+    .carousel-nav {
+        display: none;
+    }
+    .testimonial-wrap {
+        grid-template-columns: 1fr;
+    }
+    .testimonial-nav {
+        display: none;
+    }
+    .testimonial-track,
+    .featured-track,
+    .upcoming-track,
+    .popular-track,
+    .city-track {
+        scroll-snap-type: none;
+    }
+    .cta-shell {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .trend-stat {
+        text-align: left;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const revealItems = document.querySelectorAll('.reveal');
+    if (revealItems.length) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+        revealItems.forEach((item) => observer.observe(item));
+    }
+
+    const carouselEl = document.getElementById('previewCarousel');
+    if (carouselEl && typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
+        const carouselApi = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+        const formatTime = function (seconds) {
+            const safe = Number.isFinite(seconds) && seconds >= 0 ? Math.floor(seconds) : 0;
+            const m = String(Math.floor(safe / 60)).padStart(2, '0');
+            const s = String(safe % 60).padStart(2, '0');
+            return m + ':' + s;
+        };
+
+        const bindVideoTimer = function (video) {
+            const slide = video.closest('.carousel-item');
+            const timer = slide ? slide.querySelector('[data-preview-time]') : null;
+            if (!timer) return;
+
+            const update = function () {
+                const hasValidDuration = Number.isFinite(video.duration) && video.duration > 0;
+                if (!hasValidDuration) {
+                    timer.textContent = '00:00 / --:--';
+                    return;
+                }
+
+                const current = formatTime(video.currentTime);
+                const total = formatTime(video.duration);
+                timer.textContent = current + ' / ' + total;
+            };
+
+            ['loadedmetadata', 'loadeddata', 'canplay', 'timeupdate', 'durationchange', 'seeking', 'play', 'pause'].forEach(function (eventName) {
+                video.addEventListener(eventName, update);
+            });
+
+            video.addEventListener('error', function () {
+                timer.textContent = '00:00 / --:--';
+            });
+
+            update();
+        };
+
+        const pauseAllVideos = function () {
+            carouselEl.querySelectorAll('video').forEach(function (video) {
+                video.pause();
+            });
+        };
+
+        carouselEl.addEventListener('slide.bs.carousel', pauseAllVideos);
+        carouselEl.querySelectorAll('video').forEach(bindVideoTimer);
+        carouselApi.pause();
+    }
+
+    const featuredTrack = document.getElementById('featuredTrack');
+    if (featuredTrack) {
+        document.querySelectorAll('[data-featured-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-featured-nav');
+                const scrollAmount = featuredTrack.clientWidth * 0.85;
+                featuredTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const upcomingTrack = document.getElementById('upcomingTrack');
+    if (upcomingTrack) {
+        document.querySelectorAll('[data-upcoming-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-upcoming-nav');
+                const scrollAmount = upcomingTrack.clientWidth * 0.85;
+                upcomingTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const popularTrack = document.getElementById('popularTrack');
+    if (popularTrack) {
+        document.querySelectorAll('[data-popular-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-popular-nav');
+                const scrollAmount = popularTrack.clientWidth * 0.85;
+                popularTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const cityTrack = document.getElementById('cityTrack');
+    if (cityTrack) {
+        document.querySelectorAll('[data-city-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-city-nav');
+                const scrollAmount = cityTrack.clientWidth * 0.85;
+                cityTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const testimonialTrack = document.querySelector('.testimonial-track');
+    if (testimonialTrack) {
+        const autoSlide = () => {
+            testimonialTrack.scrollBy({ left: testimonialTrack.clientWidth * 0.6, behavior: 'smooth' });
+        };
+        setInterval(autoSlide, 4500);
+
+        document.querySelectorAll('[data-testimonial-nav]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const dir = btn.getAttribute('data-testimonial-nav');
+                testimonialTrack.scrollBy({
+                    left: dir === 'next' ? testimonialTrack.clientWidth * 0.6 : -testimonialTrack.clientWidth * 0.6,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const trendCountEl = document.querySelector('[data-trend-count]');
+    if (trendCountEl) {
+        const animateCount = (from, to) => {
+            const start = performance.now();
+            const duration = 800;
+            const step = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const value = Math.round(from + (to - from) * progress);
+                trendCountEl.textContent = value;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            };
+            requestAnimationFrame(step);
+        };
+
+        const refreshTrend = async () => {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/search/suggestions?trend=1");
+                const data = await response.json();
+                if (data && typeof data.trend === 'number') {
+                    const current = parseInt(trendCountEl.textContent || '0', 10) || 0;
+                    animateCount(current, data.trend);
+                }
+            } catch (error) {
+                // ignore
+            }
+        };
+        refreshTrend();
+        setInterval(refreshTrend, 15000);
+    }
+
+    const faqSearch = document.getElementById('faqSearch');
+    if (faqSearch) {
+        faqSearch.addEventListener('input', () => {
+            const keyword = faqSearch.value.trim().toLowerCase();
+            document.querySelectorAll('.faq-accordion .accordion-item').forEach((item) => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(keyword) ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="small">&copy; 2026 Eventix. Sistem Pesanan Tiket Event.</div>
+            <div class="small">
+                <i class="bi bi-envelope me-1"></i>Dukungan: support@eventix.test
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function() {
+        const root = document.documentElement;
+        const stored = localStorage.getItem('eventix-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initial = stored || (prefersDark ? 'dark' : 'light');
+        root.setAttribute('data-theme', initial);
+        
+        // Theme Toggle
+        const btn = document.getElementById('themeToggle');
+        const syncTheme = () => {
+            if (!btn) return;
+            const theme = root.getAttribute('data-theme') || 'light';
+            const label = btn.querySelector('.theme-label');
+            const icon = btn.querySelector('i');
+            
+            if (theme === 'dark') {
+                if (label) label.textContent = 'Light';
+                if (icon) icon.className = 'bi bi-sun me-1';
+            } else {
+                if (label) label.textContent = 'Dark';
+                if (icon) icon.className = 'bi bi-moon-stars me-1';
+            }
+        };
+        
+        if (btn) {
+            syncTheme();
+            btn.addEventListener('click', function() {
+                const current = root.getAttribute('data-theme') || 'light';
+                const next = current === 'light' ? 'dark' : 'light';
+                root.setAttribute('data-theme', next);
+                localStorage.setItem('eventix-theme', next);
+                syncTheme();
+            });
+        }
+        
+        // System theme detection
+        if (!stored && window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            mq.addEventListener('change', (e) => {
+                if (!localStorage.getItem('eventix-theme')) {
+                    root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+                    syncTheme();
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>
+

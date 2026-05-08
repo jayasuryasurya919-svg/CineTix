@@ -1,0 +1,2868 @@
+﻿<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="view port" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Eventix Admin - Sistem Manajemen Tiket Event">
+    <title>Eventix Admin</title>
+    <link rel="icon" href="http://127.0.0.1:8000/images/logo-eventix.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --adm-accent: #7c6bff;
+            --adm-accent-2: #4ea3ff;
+            --adm-text: #0f172a;
+            --adm-muted: #56657f;
+            --adm-border: rgba(100, 116, 139, 0.24);
+            --adm-nav: rgba(255, 255, 255, 0.88);
+            --adm-surface: rgba(255, 255, 255, 0.92);
+            --adm-surface-2: #f8faff;
+            --adm-bg: linear-gradient(180deg, #f5f8ff 0%, #eef3fb 100%);
+            --adm-sidebar-width: 250px;
+            --adm-shadow-soft: 0 14px 28px rgba(15, 23, 42, 0.12);
+            --adm-shadow-strong: 0 22px 46px rgba(15, 23, 42, 0.18);
+            --adm-tint-soft: rgba(78, 163, 255, 0.11);
+        }
+        [data-theme="dark"] {
+            --adm-text: #dbe4ff;
+            --adm-muted: #93a1c6;
+            --adm-border: rgba(147, 161, 198, 0.22);
+            --adm-nav: rgba(9, 13, 29, 0.84);
+            --adm-surface: rgba(12, 18, 38, 0.9);
+            --adm-surface-2: rgba(15, 26, 48, 0.85);
+            --adm-bg:
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 38%),
+                radial-gradient(circle at 85% 75%, rgba(14, 165, 233, 0.1), transparent 35%),
+                linear-gradient(145deg, #020617 0%, #071228 42%, #0b1730 100%);
+            --adm-shadow-soft: 0 14px 28px rgba(5, 8, 20, 0.42);
+            --adm-shadow-strong: 0 22px 46px rgba(4, 6, 16, 0.6);
+            --adm-tint-soft: rgba(124, 107, 255, 0.16);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--adm-bg);
+            color: var(--adm-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.22;
+            z-index: -1;
+        }
+        .brand-title { font-family: 'Playfair Display', serif; letter-spacing: 0.5px; }
+        .brand-logo {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            display: block;
+        }
+        .brand-logo-sm {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: var(--adm-nav);
+            border-bottom: 1px solid var(--adm-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1030;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+        .navbar .navbar-brand {
+            color: var(--adm-text);
+            font-weight: 700;
+        }
+        .navbar .navbar-brand:hover {
+            color: var(--adm-text);
+        }
+        .navbar-toggler {
+            border: none;
+            padding: 0.5rem;
+            color: var(--adm-text);
+        }
+        .navbar-toggler:focus { box-shadow: none; }
+        .navbar-toggler i { font-size: 1.5rem; }
+        .admin-account-trigger {
+            border: 1px solid var(--adm-border);
+            background: color-mix(in srgb, var(--adm-surface) 86%, transparent);
+            color: var(--adm-text);
+            border-radius: 12px;
+            padding: 0.42rem 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .admin-account-trigger:hover {
+            color: var(--adm-text);
+            border-color: rgba(59, 130, 246, 0.35);
+            background: rgba(59, 130, 246, 0.12);
+        }
+        .admin-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--adm-accent), var(--adm-accent-2));
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            overflow: hidden;
+        }
+        .admin-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .admin-account-menu {
+            min-width: 250px;
+            border-radius: 14px;
+        }
+        .admin-account-menu .dropdown-item {
+            color: var(--adm-text);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.85rem;
+        }
+        [data-theme="dark"] .admin-account-menu {
+            background: rgba(15, 23, 42, 0.97);
+        }
+        [data-theme="dark"] .admin-account-menu .dropdown-item {
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .admin-account-menu .dropdown-item:hover {
+            background: rgba(148, 163, 184, 0.12);
+            color: #f8fafc;
+        }
+        [data-theme="dark"] .admin-account-menu .dropdown-divider {
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+        
+        /* Admin Shell */
+        .admin-shell {
+            display: grid;
+            grid-template-columns: var(--adm-sidebar-width) 1fr;
+            gap: 1.2rem;
+            min-height: calc(100vh - 72px);
+            padding: 1.4rem;
+            max-width: 1520px;
+            margin: 0 auto;
+            transition: grid-template-columns 0.26s ease;
+        }
+        .admin-content-shell {
+            position: relative;
+            padding: clamp(1rem, 1.2vw, 1.4rem);
+            border-radius: 22px;
+            border: 1px solid var(--adm-border);
+            background:
+                linear-gradient(168deg, color-mix(in srgb, var(--adm-surface) 95%, #e2e8f0 5%), var(--adm-surface));
+            box-shadow: var(--adm-shadow-soft);
+            isolation: isolate;
+        }
+        .admin-content-shell::before {
+            display: none;
+        }
+        [data-theme="dark"] .admin-content-shell {
+            background:
+                linear-gradient(162deg, rgba(9, 18, 34, 0.92), rgba(13, 27, 49, 0.82));
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+        .admin-page-stack > * + * {
+            margin-top: 1rem;
+        }
+        .admin-page-stack .card-surface,
+        .admin-page-stack .card,
+        .admin-page-stack .table-responsive {
+            animation: fadeIn 0.34s ease both;
+        }
+        .admin-page-stack .card-surface:nth-child(2),
+        .admin-page-stack .card:nth-child(2),
+        .admin-page-stack .table-responsive:nth-child(2) {
+            animation-delay: 0.04s;
+        }
+        .admin-page-stack .card-surface:nth-child(3),
+        .admin-page-stack .card:nth-child(3),
+        .admin-page-stack .table-responsive:nth-child(3) {
+            animation-delay: 0.08s;
+        }
+        
+        /* Sidebar */
+        .admin-sidebar {
+            background:
+                linear-gradient(160deg, color-mix(in srgb, var(--adm-surface) 96%, #1d4ed8 4%), var(--adm-surface));
+            border: 1px solid var(--adm-border);
+            border-radius: 20px;
+            padding: 1rem;
+            height: calc(100vh - 112px);
+            max-height: calc(100vh - 112px);
+            position: sticky;
+            top: 1.5rem;
+            transition: transform 0.3s ease, opacity 0.3s ease, width 0.26s ease, padding 0.26s ease;
+            box-shadow: var(--adm-shadow-soft);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .admin-sidebar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, rgba(124, 107, 255, 0.08) 0%, transparent 100%);
+            pointer-events: none;
+            border-radius: 20px 20px 0 0;
+        }
+        [data-theme="dark"] .admin-sidebar {
+            background:
+                radial-gradient(circle at 0% 0%, rgba(124, 107, 255, 0.18), transparent 36%),
+                linear-gradient(180deg, rgba(12, 18, 39, 0.97), rgba(10, 15, 33, 0.97));
+            box-shadow: var(--adm-shadow-strong);
+        }
+        [data-theme="dark"] .admin-sidebar::before {
+            background: linear-gradient(180deg, rgba(124, 107, 255, 0.12) 0%, transparent 100%);
+        }
+        .admin-sidebar-brand {
+            padding: 0.65rem 0.7rem 0.9rem;
+            margin-bottom: 0.7rem;
+            border-bottom: 1px solid var(--adm-border);
+            color: var(--adm-text);
+        }
+        .admin-brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .brand-compact {
+            display: none;
+        }
+        .sidebar-mode-toggle {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--adm-border);
+            color: var(--adm-muted);
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-mode-toggle:hover {
+            color: var(--adm-text);
+            border-color: rgba(59, 130, 246, 0.45);
+            background: rgba(59, 130, 246, 0.12);
+        }
+        .sidebar-brand-meta {
+            margin-top: 0.55rem;
+            padding: 0 0.15rem;
+            transition: opacity 0.18s ease, transform 0.2s ease, max-height 0.2s ease;
+            transform-origin: left top;
+        }
+        .sidebar-brand-meta .small {
+            font-size: 0.78rem;
+        }
+        [data-theme="dark"] .admin-sidebar-brand {
+            color: #f1f5f9;
+        }
+        .sidebar-section-title {
+            padding: 0.35rem 0.75rem 0.15rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: color-mix(in srgb, var(--adm-muted) 86%, var(--adm-text) 14%);
+            opacity: 0.9;
+            transition: opacity 0.18s ease, transform 0.2s ease, max-height 0.2s ease;
+            transform-origin: left center;
+        }
+        .admin-sidebar .nav {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 0.15rem 0.15rem 0.5rem;
+            gap: 0.3rem;
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in srgb, var(--adm-accent) 45%, transparent) transparent;
+            scrollbar-gutter: stable both-edges;
+        }
+        .admin-sidebar .nav::-webkit-scrollbar {
+            width: 8px;
+        }
+        .admin-sidebar .nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .admin-sidebar .nav::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--adm-accent) 34%, transparent);
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        .admin-sidebar .nav::-webkit-scrollbar-thumb:hover {
+            background: color-mix(in srgb, var(--adm-accent) 56%, transparent);
+            background-clip: content-box;
+        }
+        .admin-sidebar .nav-link {
+            color: var(--adm-muted);
+            border-radius: 14px;
+            padding: 0.74rem 0.9rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            min-height: 46px;
+            line-height: 1.1;
+        }
+        .admin-sidebar .nav-link i {
+            font-size: 1.05rem;
+            width: 1.35rem;
+            text-align: center;
+            flex: 0 0 1.35rem;
+            transition: transform 0.25s ease;
+        }
+        .admin-sidebar .nav-link:hover i {
+            transform: scale(1.15);
+        }
+        .admin-sidebar .nav-link .label-text,
+        .admin-sidebar .dropdown-item .label-text {
+            white-space: nowrap;
+            display: inline-block;
+            max-width: 160px;
+            overflow: hidden;
+            transition: opacity 0.18s ease, transform 0.2s ease, max-width 0.2s ease;
+            text-overflow: ellipsis;
+        }
+        .admin-sidebar .nav-link .badge {
+            margin-left: auto;
+            font-size: 0.65rem;
+            padding: 0.2em 0.5em;
+        }
+        .admin-sidebar .nav-link i {
+            font-size: 1.05rem;
+            width: 1.35rem;
+            text-align: center;
+            flex: 0 0 1.35rem;
+        }
+        .admin-sidebar .nav-link.dropdown-toggle::after {
+            margin-left: auto;
+            opacity: 0.7;
+            transition: opacity 0.18s ease, transform 0.2s ease;
+            display: inline-block;
+            width: 0;
+            height: 0;
+            content: "";
+            border-top: 0.3em solid transparent;
+            border-bottom: 0.3em solid transparent;
+            border-left: 0.4em solid currentColor;
+        }
+        .admin-sidebar .nav-link[aria-expanded="true"].dropdown-toggle::after {
+            transform: rotate(90deg);
+        }
+        .admin-sidebar .nav-link.active,
+        .admin-sidebar .nav-link:hover {
+            background: rgba(124, 107, 255, 0.16);
+            color: var(--adm-accent);
+        }
+        .admin-sidebar .nav-link.active::before {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #7c6bff, #4ea3ff);
+        }
+        [data-theme="dark"] .admin-sidebar .nav-link {
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] .admin-sidebar .nav-link.active,
+        [data-theme="dark"] .admin-sidebar .nav-link:hover { 
+            color: #a78bfa; 
+            background: rgba(124, 58, 237, 0.2);
+        }
+        
+        /* Dropdown Menu */
+        .admin-sidebar .dropdown-menu {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            display: block;
+        }
+        .admin-sidebar .dropdown-item {
+            color: var(--adm-muted);
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem 0.6rem 2.75rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+        .admin-sidebar .dropdown-item::before {
+            content: "";
+            position: absolute;
+            left: 1rem;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--adm-muted);
+            opacity: 0.5;
+            transition: all 0.2s ease;
+        }
+        .admin-sidebar .dropdown-item:hover::before,
+        .admin-sidebar .dropdown-item.active::before {
+            background: var(--adm-accent);
+            opacity: 1;
+        }
+        [data-theme="dark"] .admin-sidebar .dropdown-item {
+            color: #cbd5e1;
+        }
+        .admin-sidebar .dropdown-item:hover,
+        .admin-sidebar .dropdown-item.active {
+            background: rgba(124, 107, 255, 0.18);
+            color: var(--adm-accent);
+        }
+        [data-theme="dark"] .admin-sidebar .dropdown-item:hover,
+        [data-theme="dark"] .admin-sidebar .dropdown-item.active {
+            background: rgba(124, 107, 255, 0.25);
+            color: #a78bfa;
+        }
+        [data-theme="dark"] .admin-sidebar .dropdown-item:hover::before,
+        [data-theme="dark"] .admin-sidebar .dropdown-item.active::before {
+            background: #a78bfa;
+        }
+        .admin-sidebar .collapse {
+            padding: 0.15rem 0 0.1rem;
+        }
+        .admin-sidebar hr {
+            margin: 0.75rem 0 0.65rem !important;
+        }
+        .admin-sidebar #themeToggle {
+            min-height: 40px;
+        }
+        .admin-sidebar-footer {
+            border-top: 1px solid var(--adm-border);
+            padding-top: 0.7rem;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+        .theme-segment {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+            padding: 0.28rem;
+            border: 1px solid var(--adm-border);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--adm-surface) 92%, transparent);
+            margin-bottom: 0.65rem;
+        }
+        .theme-segment .theme-choice {
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--adm-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            min-height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.32rem;
+            transition: all 0.2s ease;
+        }
+        .theme-segment .theme-choice span {
+            transition: opacity 0.18s ease, transform 0.2s ease, max-width 0.2s ease;
+            max-width: 120px;
+            overflow: hidden;
+        }
+        .theme-segment .theme-choice.is-active {
+            background: linear-gradient(135deg, var(--adm-accent), var(--adm-accent-2));
+            color: #f8fbff;
+        }
+        .sidebar-user-card {
+            border: 1px solid var(--adm-border);
+            border-radius: 14px;
+            padding: 0.7rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.65rem;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(124, 107, 255, 0.06) 0%, color-mix(in srgb, var(--adm-surface) 92%, transparent) 100%);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar-user-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(124, 107, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .sidebar-user-card:hover {
+            border-color: rgba(124, 107, 255, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 107, 255, 0.15);
+        }
+        .sidebar-user-card .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--adm-accent), var(--adm-accent-2));
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(124, 107, 255, 0.3);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .sidebar-user-card .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .sidebar-user-card .avatar::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 2px solid var(--adm-surface);
+        }
+        .sidebar-user-card .name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--adm-text);
+        }
+        .sidebar-user-card .meta {
+            font-size: 0.72rem;
+            color: var(--adm-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .sidebar-user-card .meta .owner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, rgba(124, 107, 255, 0.2), rgba(78, 163, 255, 0.15));
+            color: var(--adm-accent);
+            border: 1px solid rgba(124, 107, 255, 0.3);
+        }
+        .sidebar-user-card .user-copy {
+            max-width: 160px;
+            overflow: hidden;
+            transition: opacity 0.18s ease, transform 0.2s ease, max-width 0.2s ease;
+        }
+        body.sidebar-compact .admin-shell {
+            grid-template-columns: 92px 1fr;
+        }
+        body.sidebar-compact .admin-sidebar {
+            padding: 0.72rem 0.52rem 0.62rem;
+        }
+        body.sidebar-compact .admin-sidebar-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.22rem 0.1rem 0.56rem;
+            margin-bottom: 0.42rem;
+        }
+        body.sidebar-compact .admin-brand-row {
+            flex-direction: row;
+            justify-content: center;
+            width: 100%;
+            gap: 0;
+        }
+        body.sidebar-compact .admin-brand-row .fw-semibold {
+            display: none;
+        }
+        body.sidebar-compact .admin-brand-row .brand-full {
+            display: none;
+        }
+        body.sidebar-compact .admin-brand-row .brand-compact {
+            display: none;
+        }
+        body.sidebar-compact .sidebar-mode-toggle {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+        }
+        body.sidebar-compact .sidebar-brand-meta,
+        body.sidebar-compact .sidebar-section-title,
+        body.sidebar-compact .admin-sidebar .label-text,
+        body.sidebar-compact .admin-sidebar .nav-link .badge,
+        body.sidebar-compact .admin-sidebar .dropdown-toggle::after,
+        body.sidebar-compact .sidebar-user-card .user-copy {
+            opacity: 0 !important;
+            max-width: 0 !important;
+            max-height: 0 !important;
+            transform: translateX(-5px);
+            margin: 0 !important;
+            pointer-events: none;
+        }
+        body.sidebar-compact .admin-sidebar .nav-link .badge {
+            display: none !important;
+        }
+        body.sidebar-compact .admin-sidebar .collapse,
+        body.sidebar-compact .admin-sidebar hr {
+            display: none !important;
+        }
+        body.sidebar-compact .admin-sidebar .nav {
+            padding: 0.12rem 0 0.38rem;
+            gap: 0.42rem;
+            overflow-x: hidden;
+            align-items: center;
+        }
+        body.sidebar-compact .admin-sidebar .nav-link {
+            justify-content: center;
+            width: 50px;
+            min-height: 50px;
+            margin-inline: auto;
+            padding: 0;
+            border-radius: 16px;
+            gap: 0;
+        }
+        body.sidebar-compact .admin-sidebar .nav .nav-item > .nav-link {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        body.sidebar-compact .admin-sidebar .nav > .nav-link,
+        body.sidebar-compact .admin-sidebar .nav > .nav-item {
+            width: 50px;
+            flex: 0 0 auto;
+        }
+        body.sidebar-compact .admin-sidebar .nav > .nav-item {
+            display: flex;
+            justify-content: center;
+        }
+        body.sidebar-compact .admin-sidebar .nav-link i {
+            width: auto;
+            flex: 0 0 auto;
+            margin: 0;
+            font-size: 1.14rem;
+        }
+        body.sidebar-compact .admin-sidebar .nav-link i:not(:first-child) {
+            display: none;
+        }
+        body.sidebar-compact .admin-sidebar .nav-link.active::before {
+            left: 7px;
+            top: 10px;
+            bottom: 10px;
+        }
+        body.sidebar-compact .admin-sidebar-footer {
+            border-top: none;
+            padding-top: 0.3rem;
+            margin-top: 0.06rem;
+        }
+        body.sidebar-compact .theme-segment {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.22rem;
+            max-width: 58px;
+            margin-inline: auto;
+            margin-bottom: 0;
+            padding: 0.22rem;
+            border-radius: 999px;
+        }
+        body.sidebar-compact .theme-segment .theme-choice {
+            min-height: 28px;
+            border-radius: 999px;
+            padding: 0;
+        }
+        body.sidebar-compact .theme-segment .theme-choice span {
+            opacity: 0;
+            max-width: 0;
+            overflow: hidden;
+            transform: translateX(-4px);
+        }
+        body.sidebar-compact .sidebar-user-card {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            padding: 0.45rem;
+        }
+        body.sidebar-compact .sidebar-user-card .avatar {
+            width: 32px;
+            height: 32px;
+        }
+        body.sidebar-compact .sidebar-user-card .name,
+        body.sidebar-compact .sidebar-user-card .meta {
+            display: none;
+        }
+        .tooltip.admin-sidebar-tooltip .tooltip-inner {
+            border-radius: 8px;
+            padding: 0.38rem 0.58rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.95);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+        }
+        [data-theme="light"] .tooltip.admin-sidebar-tooltip .tooltip-inner {
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+        }
+        [data-theme="dark"] .admin-sidebar .dropdown-item:hover,
+        [data-theme="dark"] .admin-sidebar .dropdown-item.active {
+            color: #c4b5fd;
+            background: rgba(124, 58, 237, 0.25);
+        }
+        
+        /* Cards */
+        .card-surface {
+            background:
+                linear-gradient(160deg, color-mix(in srgb, var(--adm-surface) 96%, #1d4ed8 4%), var(--adm-surface));
+            border: 1px solid var(--adm-border);
+            border-radius: 18px;
+            box-shadow: var(--adm-shadow-soft);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        [data-theme="dark"] .card-surface {
+            background:
+                linear-gradient(165deg, rgba(13, 20, 42, 0.98), rgba(11, 18, 36, 0.95));
+        }
+        .card-surface .card-header,
+        .card-surface .card-body,
+        .card-surface .card-footer {
+            color: var(--adm-text);
+        }
+        [data-theme="light"] .card-surface .card-header,
+        [data-theme="light"] .card-surface .card-body,
+        [data-theme="light"] .card-surface .card-footer {
+            color: #0f172a;
+        }
+        [data-theme="dark"] .card-surface .card-header,
+        [data-theme="dark"] .card-surface .card-body,
+        [data-theme="dark"] .card-surface .card-footer {
+            color: #e2e8f0;
+        }
+        .card-surface:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+        }
+        .page-title {
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        
+        /* Buttons */
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            min-height: 42px;
+            padding: 0.56rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            border: 1px solid transparent;
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn i { line-height: 1; }
+        .btn-sm {
+            min-height: 34px;
+            padding: 0.36rem 0.72rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled,
+        .btn.disabled {
+            opacity: 0.62;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #7c6bff, #4ea3ff);
+            border-color: transparent;
+            color: #f8fbff;
+            box-shadow: 0 8px 18px rgba(78, 163, 255, 0.28);
+        }
+        .btn-primary:hover,
+        .btn-primary:focus {
+            color: #ffffff;
+            box-shadow: 0 10px 24px rgba(78, 163, 255, 0.38);
+        }
+        .btn-outline-primary {
+            border-color: rgba(124, 107, 255, 0.4);
+            color: #4c1d95;
+            background: rgba(124, 107, 255, 0.08);
+        }
+        .btn-outline-primary:hover,
+        .btn-outline-primary:focus {
+            background: rgba(124, 107, 255, 0.16);
+            border-color: #7c6bff;
+            color: #312e81;
+            box-shadow: 0 8px 18px rgba(124, 107, 255, 0.22);
+        }
+        [data-theme="dark"] .btn-outline-primary {
+            border-color: rgba(147, 161, 198, 0.54);
+            color: #ced9ff;
+            background: rgba(124, 107, 255, 0.06);
+        }
+        [data-theme="dark"] .btn-outline-primary:hover,
+        [data-theme="dark"] .btn-outline-primary:focus {
+            background: rgba(124, 107, 255, 0.2);
+            border-color: #7c6bff;
+            color: #f8fbff;
+        }
+        .btn-outline-light {
+            border-color: rgba(100, 116, 139, 0.36);
+            color: #334155;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .btn-outline-light:hover,
+        .btn-outline-light:focus {
+            border-color: rgba(59, 130, 246, 0.42);
+            color: #0f172a;
+            background: rgba(59, 130, 246, 0.12);
+        }
+        [data-theme="dark"] .btn-outline-light {
+            border-color: rgba(196, 210, 242, 0.42);
+            color: #dbe6ff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        [data-theme="dark"] .btn-outline-light:hover,
+        [data-theme="dark"] .btn-outline-light:focus {
+            border-color: rgba(196, 210, 242, 0.68);
+            color: #ffffff;
+            background: rgba(196, 210, 242, 0.16);
+        }
+        .btn-outline-success {
+            border-color: rgba(52, 211, 153, 0.5);
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .btn-outline-success:hover,
+        .btn-outline-success:focus {
+            border-color: rgba(52, 211, 153, 0.78);
+            color: #ecfdf5;
+            background: rgba(16, 185, 129, 0.22);
+        }
+        .btn-outline-info {
+            border-color: rgba(34, 211, 238, 0.48);
+            color: #67e8f9;
+            background: rgba(8, 145, 178, 0.08);
+        }
+        .btn-outline-info:hover,
+        .btn-outline-info:focus {
+            border-color: rgba(34, 211, 238, 0.76);
+            color: #ecfeff;
+            background: rgba(8, 145, 178, 0.24);
+        }
+        .btn-outline-warning {
+            border-color: rgba(251, 191, 36, 0.52);
+            color: #fde68a;
+            background: rgba(217, 119, 6, 0.08);
+        }
+        .btn-outline-warning:hover,
+        .btn-outline-warning:focus {
+            border-color: rgba(251, 191, 36, 0.82);
+            color: #fffbeb;
+            background: rgba(217, 119, 6, 0.24);
+        }
+        .btn-outline-danger {
+            border-color: rgba(248, 113, 113, 0.52);
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.08);
+        }
+        .btn-outline-danger:hover,
+        .btn-outline-danger:focus {
+            border-color: rgba(248, 113, 113, 0.82);
+            color: #fef2f2;
+            background: rgba(220, 38, 38, 0.24);
+        }
+        .btn-action-edit,
+        .btn-action-delete {
+            position: relative;
+            overflow: hidden;
+            border-radius: 999px !important;
+            font-weight: 700;
+            letter-spacing: 0.015em;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .btn-action-edit::after,
+        .btn-action-delete::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.16) 45%, transparent 85%);
+            transform: translateX(-130%);
+            transition: transform 0.38s ease;
+            pointer-events: none;
+        }
+        .btn-action-edit:hover::after,
+        .btn-action-delete:hover::after {
+            transform: translateX(130%);
+        }
+        .btn-action-edit {
+            border-color: rgba(125, 211, 252, 0.72) !important;
+            color: #dbeafe !important;
+            background: linear-gradient(135deg, rgba(30, 64, 175, 0.3), rgba(14, 116, 144, 0.24));
+        }
+        .btn-action-edit:hover,
+        .btn-action-edit:focus {
+            border-color: rgba(191, 219, 254, 0.98) !important;
+            color: #f8fbff !important;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.52), rgba(8, 145, 178, 0.36));
+            box-shadow: 0 10px 22px rgba(14, 116, 144, 0.33), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        .btn-action-delete {
+            border-color: rgba(252, 165, 165, 0.76) !important;
+            color: #fee2e2 !important;
+            background: linear-gradient(135deg, rgba(153, 27, 27, 0.34), rgba(190, 24, 93, 0.26));
+        }
+        .btn-action-delete:hover,
+        .btn-action-delete:focus {
+            border-color: rgba(254, 202, 202, 1) !important;
+            color: #fff5f5 !important;
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.56), rgba(190, 24, 93, 0.34));
+            box-shadow: 0 10px 22px rgba(220, 38, 38, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        .btn-action-edit i,
+        .btn-action-delete i {
+            font-size: 0.88rem;
+            width: 1.1rem;
+            text-align: center;
+        }
+        .table .btn-sm {
+            min-height: 34px;
+            padding: 0.34rem 0.74rem;
+            border-radius: 10px;
+            font-size: 0.79rem;
+            letter-spacing: 0.012em;
+        }
+        .table .btn-action-edit,
+        .table .btn-action-delete {
+            min-width: 44px;
+        }
+        .table td form.d-inline {
+            display: inline-flex !important;
+        }
+        .table td .btn + .btn,
+        .table td .btn + form,
+        .table td form + .btn,
+        .table td form + form {
+            margin-left: 0.35rem;
+        }
+        .table td.text-end .btn,
+        .table td.text-end form.d-inline {
+            vertical-align: middle;
+        }
+        .table .btn-group .btn {
+            margin-left: 0;
+        }
+        
+        /* Tables */
+        .table { color: var(--adm-text); }
+        [data-theme="dark"] .table { color: #e2e8f0; }
+        .table thead th {
+            color: var(--adm-muted);
+            border-color: var(--adm-border);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            background: color-mix(in srgb, var(--adm-surface) 92%, #1d4ed8 8%);
+        }
+        [data-theme="dark"] .table thead th {
+            color: #94a3b8;
+            background: rgba(30, 41, 59, 0.8);
+        }
+        .table tbody td {
+            border-color: var(--adm-border);
+            background: color-mix(in srgb, var(--adm-surface) 97%, #1d4ed8 3%);
+        }
+        .table tbody tr:hover td { background: var(--adm-tint-soft); }
+        [data-theme="dark"] .table tbody td { background: rgba(15, 23, 42, 0.72); }
+        [data-theme="dark"] .table tbody tr:hover td { background: rgba(59, 130, 246, 0.12); }
+        .table-responsive {
+            border: 1px solid var(--adm-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+            background: color-mix(in srgb, var(--adm-surface) 96%, #1d4ed8 4%);
+        }
+        [data-theme="dark"] .table-responsive {
+            border-color: rgba(148, 163, 184, 0.22);
+            background: rgba(15, 23, 42, 0.72);
+        }
+        
+        /* Forms */
+        .form-control,
+        .form-select {
+            background-color: var(--adm-surface);
+            color: var(--adm-text);
+            border-color: var(--adm-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: rgba(15, 23, 42, 0.8);
+            color: #f1f5f9;
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--adm-accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: #ffffff;
+            border-color: #a78bfa;
+        }
+        .form-control::placeholder { color: var(--adm-muted); }
+        [data-theme="dark"] .form-control::placeholder { color: #64748b; }
+        .form-text { color: #64748b; }
+        [data-theme="dark"] .form-text { color: #94a3b8; }
+        :is(.btn, .form-control, .form-select, .nav-link, .dropdown-item):focus-visible {
+            outline: 2px solid color-mix(in srgb, var(--adm-accent) 70%, white 30%);
+            outline-offset: 2px;
+        }
+        .btn-outline-secondary {
+            border-color: rgba(148, 163, 184, 0.5);
+            color: #cbd5e1;
+            background: rgba(148, 163, 184, 0.06);
+        }
+        .btn-outline-secondary:hover,
+        .btn-outline-secondary:focus {
+            background: rgba(148, 163, 184, 0.2);
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.65);
+        }
+        
+        /* Form Labels */
+        .form-label {
+            color: var(--adm-text);
+            font-weight: 500;
+        }
+        [data-theme="light"] .form-label {
+            color: #0f172a;
+        }
+        [data-theme="dark"] .form-label {
+            color: #f1f5f9;
+        }
+        .card-surface .form-text {
+            color: #475569;
+        }
+        [data-theme="dark"] .card-surface .form-text {
+            color: #94a3b8;
+        }
+        .card-surface .input-group-text {
+            color: #475569;
+            background: #f8fafc;
+            border-color: var(--adm-border);
+        }
+        [data-theme="dark"] .card-surface .input-group-text {
+            color: #cbd5e1;
+            background: rgba(30, 41, 59, 0.84);
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+        .card-surface .form-control::placeholder,
+        .card-surface .form-select::placeholder {
+            color: #64748b;
+            opacity: 1;
+        }
+        [data-theme="dark"] .card-surface .form-control::placeholder,
+        [data-theme="dark"] .card-surface .form-select::placeholder {
+            color: #94a3b8;
+        }
+        .card-surface .invalid-feedback {
+            color: #dc2626;
+        }
+        [data-theme="dark"] .card-surface .invalid-feedback {
+            color: #fca5a5;
+        }
+        
+        /* Form Check */
+        .form-check-input {
+            border-color: var(--adm-border);
+        }
+        [data-theme="dark"] .form-check-input {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+        .form-check-label {
+            color: var(--adm-text);
+        }
+        [data-theme="dark"] .form-check-label {
+            color: #e2e8f0;
+        }
+        
+        /* Badges */
+        .badge.bg-primary-subtle {
+            background: rgba(124, 58, 237, 0.12) !important;
+            color: var(--adm-accent);
+        }
+        
+        /* Pagination */
+        .pagination .page-link {
+            color: var(--adm-text);
+            background-color: var(--adm-surface);
+            border-color: var(--adm-border);
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, var(--adm-accent), var(--adm-accent-2));
+            border-color: transparent;
+            color: #fff;
+        }
+        
+        /* Alert */
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        .dropdown-menu {
+            border-radius: 14px;
+            border-color: var(--adm-border);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+        }
+        [data-theme="dark"] .dropdown-menu {
+            background: rgba(15, 23, 42, 0.97);
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+        .alert-success { background: rgba(16, 185, 129, 0.15); color: #059669; }
+        [data-theme="dark"] .alert-success { color: #34d399; }
+        .alert-danger { background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+        [data-theme="dark"] .alert-danger { color: #f87171; }
+        
+        /* Page Title */
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+        
+        /* Stat Cards */
+        .stat-card {
+            border-radius: 16px;
+            padding: 1.25rem;
+            border-left: 4px solid var(--adm-accent);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-4px); }
+        .stat-card:nth-child(1) { border-left-color: #7c3aed; }
+        .stat-card:nth-child(2) { border-left-color: #06b6d4; }
+        .stat-card:nth-child(3) { border-left-color: #f59e0b; }
+        .stat-card:nth-child(4) { border-left-color: #10b981; }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        
+        /* Theme Toggle */
+        #themeToggle {
+            transition: all 0.2s ease;
+        }
+        #themeToggle:hover { transform: scale(1.02); }
+        
+        /* Mobile Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1020;
+            backdrop-filter: blur(2px);
+        }
+        
+        /* ==================== ANDROID RESPONSIVE STYLES ==================== */
+        
+        /* Tablet & Desktop */
+        @media (max-width: 1199px) {
+            :root { --adm-sidebar-width: 240px; }
+        }
+        
+        /* Mobile Landscape & Tablet Portrait */
+        @media (max-width: 991.98px) {
+            .admin-shell {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            .admin-content-shell {
+                border-radius: 16px;
+                padding: 0.7rem;
+            }
+            .admin-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 280px;
+                height: 100vh;
+                z-index: 1030;
+                border-radius: 0 20px 20px 0;
+                overflow-y: auto;
+                transform: translateX(0);
+                padding: 1rem;
+            }
+            .admin-sidebar.show { left: 0; }
+            .sidebar-overlay.show { display: block; }
+            .sidebar-close {
+                display: block;
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--adm-muted);
+                cursor: pointer;
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .admin-sidebar-brand {
+                padding: 0.5rem 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+            .admin-sidebar .nav-link {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.9rem;
+            }
+            .admin-sidebar .dropdown-item {
+                padding: 0.5rem 0.875rem 0.5rem 2.5rem;
+                font-size: 0.85rem;
+            }
+            .card-surface {
+                border-radius: 16px;
+                padding: 1rem;
+            }
+            .stat-card {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            .page-title {
+                font-size: 1.25rem !important;
+            }
+            .form-control, .form-select {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.875rem;
+            }
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+            .table {
+                font-size: 0.875rem;
+            }
+            .table thead th {
+                font-size: 0.6875rem;
+                padding: 0.625rem 0.5rem;
+            }
+            .table tbody td {
+                padding: 0.625rem 0.5rem;
+            }
+        }
+        
+        /* Mobile Portrait - Android Phones */
+        @media (max-width: 767.98px) {
+            .admin-shell { 
+                padding: 0.75rem; 
+                gap: 0.75rem; 
+            }
+            .navbar {
+                padding: 0.5rem 0;
+            }
+            .navbar-brand { 
+                font-size: 1rem; 
+            }
+            .navbar-toggler {
+                padding: 0.375rem;
+            }
+            .navbar-toggler i {
+                font-size: 1.25rem;
+            }
+            .admin-sidebar {
+                width: 260px;
+                padding: 0.875rem;
+            }
+            .card-surface { 
+                border-radius: 12px; 
+                padding: 0.875rem;
+            }
+            .stat-card { 
+                padding: 0.875rem; 
+                border-left-width: 3px;
+            }
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+            .page-title { 
+                font-size: 1.125rem !important; 
+            }
+            .btn-mobile-block { 
+                width: 100%; 
+                margin-bottom: 0.5rem; 
+            }
+            .table-responsive { 
+                border-radius: 10px; 
+                font-size: 0.8125rem;
+            }
+            .form-label {
+                font-size: 0.875rem;
+            }
+            .form-control, .form-select {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+            .btn {
+                padding: 0.4375rem 0.875rem;
+                font-size: 0.8125rem;
+            }
+            .alert {
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+            }
+            .pagination .page-link {
+                padding: 0.375rem 0.625rem;
+                font-size: 0.8125rem;
+            }
+        }
+        
+        /* Small Android Phones */
+        @media (max-width: 575.98px) {
+            .admin-content-shell {
+                border-radius: 12px;
+                padding: 0.6rem;
+            }
+            .navbar-brand { 
+                font-size: 0.9375rem; 
+            }
+            .admin-shell {
+                padding: 0.5rem;
+                gap: 0.5rem;
+            }
+            .admin-sidebar {
+                width: 240px;
+                padding: 0.75rem;
+            }
+            .admin-sidebar-brand {
+                padding: 0.375rem 0.625rem;
+            }
+            .admin-sidebar-brand .fw-semibold {
+                font-size: 0.9375rem;
+            }
+            .admin-sidebar .nav-link {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+                margin-bottom: 2px;
+            }
+            .admin-sidebar .nav-link i {
+                font-size: 1rem;
+                width: 1.25rem;
+            }
+            .admin-sidebar .dropdown-item {
+                padding: 0.4375rem 0.75rem 0.4375rem 2.25rem;
+                font-size: 0.8125rem;
+            }
+            .card-surface {
+                border-radius: 10px;
+                padding: 0.75rem;
+            }
+            .stat-card {
+                padding: 0.75rem;
+                border-radius: 10px;
+                border-left-width: 3px;
+            }
+            .stat-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+            }
+            .page-title {
+                font-size: 1rem !important;
+            }
+            .table {
+                font-size: 0.75rem;
+            }
+            .table thead th {
+                font-size: 0.625rem;
+                padding: 0.5rem 0.375rem;
+            }
+            .table tbody td {
+                padding: 0.5rem 0.375rem;
+            }
+            .form-control, .form-select {
+                padding: 0.4375rem 0.625rem;
+                font-size: 0.8125rem;
+                border-radius: 8px;
+            }
+            .btn {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+            .btn-sm {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+            .alert {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.8125rem;
+                border-radius: 8px;
+            }
+            .dropdown-menu {
+                border-radius: 10px;
+            }
+            .badge {
+                font-size: 0.6875rem;
+            }
+        }
+        
+        /* Extra Small Android Phones */
+        @media (max-width: 360px) {
+            .navbar-brand {
+                font-size: 0.875rem;
+            }
+            .admin-sidebar {
+                width: 220px;
+            }
+            .admin-sidebar .nav-link {
+                padding: 0.4375rem 0.625rem;
+                font-size: 0.8125rem;
+            }
+            .card-surface {
+                padding: 0.625rem;
+                border-radius: 8px;
+            }
+            .stat-card {
+                padding: 0.625rem;
+            }
+            .page-title {
+                font-size: 0.9375rem !important;
+            }
+            .table {
+                font-size: 0.6875rem;
+            }
+            .form-control, .form-select {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.75rem;
+            }
+            .btn {
+                padding: 0.3125rem 0.625rem;
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Android Landscape Mode */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .navbar {
+                padding: 0.375rem 0;
+            }
+            .admin-sidebar {
+                padding: 0.75rem;
+            }
+            .admin-sidebar .nav-link {
+                padding: 0.5rem 0.75rem;
+                margin-bottom: 2px;
+            }
+            .card-surface {
+                padding: 0.75rem;
+            }
+            .stat-card {
+                padding: 0.75rem;
+            }
+        }
+        
+        /* Touch-friendly for Android */
+        @media (pointer: coarse) {
+            .btn, .nav-link, .form-control, .form-select, .dropdown-item {
+                min-height: 44px;
+            }
+            .navbar-toggler {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .sidebar-close {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .admin-sidebar .nav-link {
+                min-height: 44px;
+            }
+            .page-link {
+                min-height: 36px;
+                min-width: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .form-check-input {
+                min-height: 20px;
+                min-width: 20px;
+            }
+        }
+        
+        /* Text Muted */
+        .text-muted { color: var(--adm-muted) !important; }
+        [data-theme="light"] .text-muted {
+            color: #526277 !important;
+        }
+        [data-theme="light"] .text-light,
+        [data-theme="light"] .text-white {
+            color: inherit !important;
+        }
+        [data-theme="dark"] .text-muted { color: #b4c0d3 !important; }
+        [data-theme="dark"] .text-secondary,
+        [data-theme="dark"] .text-body-secondary { color: #cbd5e1 !important; }
+        /* Links in Dark Mode */
+        [data-theme="dark"] a:not(.nav-link):not(.dropdown-item):not(.btn) {
+            color: #a78bfa;
+        }
+        [data-theme="dark"] a:not(.nav-link):not(.dropdown-item):not(.btn):hover {
+            color: #c4b5fd;
+        }
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .modal-content {
+            background: var(--adm-surface);
+            border-color: var(--adm-border);
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .card-header,
+        [data-theme="dark"] .card-footer {
+            background: rgba(15, 23, 42, 0.84) !important;
+            border-color: var(--adm-border);
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .bg-white {
+            background: rgba(15, 23, 42, 0.84) !important;
+        }
+        [data-theme="dark"] .text-dark,
+        [data-theme="dark"] .text-black,
+        [data-theme="dark"] .card-title,
+        [data-theme="dark"] .card h1,
+        [data-theme="dark"] .card h2,
+        [data-theme="dark"] .card h3,
+        [data-theme="dark"] .card h4,
+        [data-theme="dark"] .card h5,
+        [data-theme="dark"] .card h6,
+        [data-theme="dark"] .card p,
+        [data-theme="dark"] .card li {
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .input-group-text {
+            background: rgba(30, 41, 59, 0.84);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] .table-light,
+        [data-theme="dark"] .table-light th,
+        [data-theme="dark"] .table-light td {
+            background: rgba(30, 41, 59, 0.7) !important;
+            color: #cbd5e1 !important;
+            border-color: rgba(148, 163, 184, 0.22) !important;
+        }
+        [data-theme="dark"] .card-footer.bg-white,
+        [data-theme="dark"] .card-header.bg-white {
+            background: rgba(15, 23, 42, 0.84) !important;
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .badge.bg-warning {
+            color: #111827 !important;
+        }
+        [data-theme="dark"] .progress {
+            background: rgba(51, 65, 85, 0.7);
+        }
+        [data-theme="dark"] .btn-outline-secondary {
+            border-color: rgba(148, 163, 184, 0.4);
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] .btn-outline-secondary:hover {
+            background: rgba(148, 163, 184, 0.18);
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.55);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--adm-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--adm-muted); }
+    </style>
+</head>
+<body>
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<nav class="navbar navbar-expand-lg py-3 sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+        <button class="navbar-toggler me-2" type="button" id="sidebarToggle">
+            <i class="bi bi-list"></i>
+        </button>
+        <a class="navbar-brand brand-title d-inline-flex align-items-center gap-2" href="http://127.0.0.1:8000/admin">
+            <img class="brand-logo" src="http://127.0.0.1:8000/images/logo-eventix.svg" alt="Eventix">
+            <span>Eventix Admin</span>
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots-vertical"></i>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="adminNavbar">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                                    <li class="nav-item dropdown">
+                        <a class="admin-account-trigger dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+                            <span class="admin-avatar">
+                                                                    A
+                                                            </span>
+                            <span class="d-none d-md-inline">Admin Eventix</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end admin-account-menu">
+                            <li>
+                                <a class="dropdown-item" href="http://127.0.0.1:8000/admin/account">
+                                    <i class="bi bi-person-circle"></i>Informasi Akun
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="http://127.0.0.1:8000/admin/account">
+                                    <i class="bi bi-shield-lock"></i>Ganti Password
+                                </a>
+                            </li>
+                                                            <li>
+                                    <a class="dropdown-item" href="http://127.0.0.1:8000/admin/access-requests">
+                                        <i class="bi bi-person-check"></i>Persetujuan Admin
+                                    </a>
+                                </li>
+                                                        <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="http://127.0.0.1:8000/admin/logout">
+                                    <input type="hidden" name="_token" value="1rhte3NrYXvUBuoEc3aCkb4qdebV75l3hYBClFWG" autocomplete="off">                                    <button class="dropdown-item text-danger" type="submit">
+                                        <i class="bi bi-box-arrow-right"></i>Log Out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="pb-5">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <button class="sidebar-close d-lg-none" type="button" id="sidebarClose">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            
+            <div class="admin-sidebar-brand">
+                <div class="admin-brand-row">
+                    <img class="brand-logo-sm" src="http://127.0.0.1:8000/images/logo-eventix.svg" alt="Eventix">
+                    <div class="fw-semibold">
+                        <span class="brand-full">Eventix</span>
+                        <span class="brand-compact">EX</span>
+                    </div>
+                    <button class="sidebar-mode-toggle d-none d-lg-inline-flex" type="button" id="sidebarModeToggle" title="Toggle sidebar">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+                </div>
+                <div class="sidebar-brand-meta">
+                    <div class="text-muted small">Panel Admin</div>
+                    <div class="fw-semibold">Kelola Eventix</div>
+                </div>
+            </div>
+                        
+            <nav class="nav flex-column">
+                <div class="sidebar-section-title">Main</div>
+                <a class="nav-link " href="http://127.0.0.1:8000/admin">
+                    <i class="bi bi-speedometer2"></i><span class="label-text">Dashboard</span>
+                </a>
+                <a class="nav-link " href="http://127.0.0.1:8000/admin/analytics">
+                    <i class="bi bi-graph-up"></i><span class="label-text">Analytics</span>
+                </a>
+                <a class="nav-link " href="http://127.0.0.1:8000/admin/reports">
+                    <i class="bi bi-file-earmark-text"></i><span class="label-text">Laporan</span>
+                </a>
+                <a class="nav-link " href="http://127.0.0.1:8000/admin/account">
+                    <i class="bi bi-person-gear"></i><span class="label-text">Pengaturan Akun</span>
+                </a>
+                                    <a class="nav-link " href="http://127.0.0.1:8000/admin/access-requests">
+                        <i class="bi bi-person-check"></i><span class="label-text">Persetujuan Admin</span>
+                    </a>
+                                
+                <div class="sidebar-section-title">Management</div>
+                <!-- Manajemen -->
+                <div class="nav-item">
+                    <a class="nav-link dropdown-toggle "
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#manajemenMenu"
+                       aria-expanded="false">
+                        <i class="bi bi-gear-wide-connected"></i><span class="label-text">Manajemen</span>
+                    </a>
+                    <div class="collapse " id="manajemenMenu">
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/vouchers">
+                            <i class="bi bi-ticket-perforated me-2"></i><span class="label-text">Voucher</span>
+                        </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/reviews">
+                            <i class="bi bi-star-fill me-2"></i><span class="label-text">Review</span>
+                        </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/wishlists">
+                            <i class="bi bi-heart-fill me-2"></i><span class="label-text">Wishlist</span>
+                        </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/audit">
+                            <i class="bi bi-clock-history me-2"></i><span class="label-text">Audit Log</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Master Data -->
+                <div class="nav-item">
+                    <a class="nav-link dropdown-toggle "
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#masterDataMenu"
+                       aria-expanded="false">
+                        <i class="bi bi-database"></i><span class="label-text">Master Data</span>
+                    </a>
+                    <div class="collapse " id="masterDataMenu">
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/venues">
+                            <i class="bi bi-building me-2"></i><span class="label-text">Venue</span>
+                        </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/events">
+                            <i class="bi bi-calendar-event me-2"></i><span class="label-text">Event</span>
+                        </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/studios">
+                            <i class="bi bi-easel me-2"></i><span class="label-text">Studio</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Operasional -->
+                <div class="nav-item">
+                    <a class="nav-link dropdown-toggle active"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#operasionalMenu"
+                       aria-expanded="true">
+                        <i class="bi bi-briefcase"></i><span class="label-text">Operasional</span>
+                    </a>
+                    <div class="collapse show" id="operasionalMenu">
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/jadwals">
+                            <i class="bi bi-clock me-2"></i><span class="label-text">Sesi</span>
+                        </a>
+                        <a class="dropdown-item active" href="http://127.0.0.1:8000/admin/pemesanans">
+                            <i class="bi bi-cart me-2"></i><span class="label-text">Pesanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section-title">Communications</div>
+                <!-- Komunikasi -->
+                <div class="nav-item">
+                    <a class="nav-link dropdown-toggle "
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#komunikasiMenu"
+                       aria-expanded="false">
+                        <i class="bi bi-chat-dots"></i><span class="label-text">Komunikasi</span>
+                                            </a>
+                    <div class="collapse " id="komunikasiMenu">
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/notifications">
+                            <i class="bi bi-bell me-2"></i><span class="label-text">Notifikasi</span>
+                                                    </a>
+                        <a class="dropdown-item " href="http://127.0.0.1:8000/admin/notifications/send">
+                            <i class="bi bi-send me-2"></i><span class="label-text">Kirim Notifikasi</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="admin-sidebar-footer">
+                                <div class="sidebar-user-card mb-3">
+                    <div class="avatar">
+                                                                            AD
+                                            </div>
+                    <div class="user-copy">
+                        <div class="name text-truncate">Admin Eventix</div>
+                        <div class="meta text-truncate">
+                                                            <span class="owner-badge">
+                                    <i class="bi bi-shield-check-fill"></i>Owner
+                                </span>
+                                                    </div>
+                    </div>
+                </div>
+                                <div class="theme-segment" id="themeSwitch">
+                    <button class="theme-choice" type="button" data-theme-choice="light">
+                        <i class="bi bi-sun"></i><span>Light</span>
+                    </button>
+                    <button class="theme-choice" type="button" data-theme-choice="dark">
+                        <i class="bi bi-moon-stars"></i><span>Dark</span>
+                    </button>
+                </div>
+                <div class="text-center mt-2">
+                    <small class="text-muted" style="font-size: 0.65rem;">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Eventix v1.0
+                    </small>
+                </div>
+            </div>
+        </aside>
+
+        <section class="admin-content-shell fade-in">
+            <div class="admin-page-stack">
+                                                
+                    <!-- Header -->
+    <div class="card-surface p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h4 page-title mb-1">Data Pesanan</h1>
+                <p class="text-muted mb-0">Pantau dan kelola pesanan tiket.</p>
+            </div>
+            <div class="d-flex gap-2 page-actions">
+                <a class="btn btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/export">
+                    <i class="bi bi-download me-2"></i>Export CSV
+                </a>
+                <a class="btn btn-primary" href="http://127.0.0.1:8000/admin/pemesanans/create">
+                    <i class="bi bi-plus-lg me-2"></i>Tambah Pesanan
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card-surface p-4 mb-4">
+        <form method="get" action="http://127.0.0.1:8000/admin/pemesanans">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Cari</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input class="form-control border-start-0 ps-0" name="q" value="" placeholder="Nama / No HP">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Event</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-film text-muted"></i>
+                        </span>
+                        <select class="form-select border-start-0 ps-0" name="event_id">
+                            <option value="">Semua Event</option>
+                                                            <option value="2" >Festival Film Indie: Pilihan Kurator</option>
+                                                            <option value="4" >Future Tech Expo: Showcase</option>
+                                                            <option value="7" >K-Drama OST Live</option>
+                                                            <option value="6" >Konser Klasik Orchestra: Night Edition</option>
+                                                            <option value="1" >Konser Pop Nusantara Vol. 3</option>
+                                                            <option value="3" >Stand Up Comedy Night: Prime Set</option>
+                                                            <option value="5" >Workshop Digital Marketing: Sprint</option>
+                                                    </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Studio</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-building text-muted"></i>
+                        </span>
+                        <select class="form-select border-start-0 ps-0" name="studio_id">
+                            <option value="">Semua Studio</option>
+                                                            <option value="3" >Exhibition Hall 1</option>
+                                                            <option value="5" >Grand Ballroom</option>
+                                                            <option value="2" >Hall B</option>
+                                                            <option value="1" >Main Hall A</option>
+                                                            <option value="4" >Theater Room</option>
+                                                    </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Status</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-funnel text-muted"></i>
+                        </span>
+                        <select class="form-select border-start-0 ps-0" name="status">
+                            <option value="">Semua Status</option>
+                            <option value="pending" >Pending</option>
+                            <option value="paid" >Paid</option>
+                            <option value="cancelled" >Cancelled</option>
+                            <option value="failed" >Failed</option>
+                            <option value="expired" >Expired</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Verifikasi</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-shield-check text-muted"></i>
+                        </span>
+                        <select class="form-select border-start-0 ps-0" name="verification_status">
+                            <option value="">Semua</option>
+                            <option value="pending" >Pending</option>
+                            <option value="approved" >Approved</option>
+                            <option value="rejected" >Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Tanggal Dari</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-calendar text-muted"></i>
+                        </span>
+                        <input class="form-control border-start-0 ps-0" type="date" name="tanggal_from" value="">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Tanggal Sampai</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="bi bi-calendar-check text-muted"></i>
+                        </span>
+                        <input class="form-control border-start-0 ps-0" type="date" name="tanggal_to" value="">
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end gap-2 filter-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-funnel me-2"></i>Terapkan
+                    </button>
+                    <a class="btn btn-outline-secondary" href="http://127.0.0.1:8000/admin/pemesanans">
+                        <i class="bi bi-x-lg me-2"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card-surface p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="width: 60px;">#</th>
+                        <th>Pelanggan</th>
+                        <th>Event</th>
+                        <th>Studio</th>
+                        <th>Jadwal</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#20</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Rudi Hartono</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                K-Drama OST Live
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Theater Room
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    21 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    11:30:00
+                                                                            - 13:50:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 816.576
+                            </span>
+                        </td>
+                        <td>
+                                                         
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"> 
+                                    confirmed 
+                                </span> 
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/20">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#19</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Siti Rahayu</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Future Tech Expo: Showcase
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Main Hall A
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    20 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    13:00:00
+                                                                            - 19:00:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 470.879
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-check-circle me-1 small"></i>Paid
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/19">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#18</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Dedi Kurniawan</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Konser Pop Nusantara Vol. 3
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Hall B
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    24 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    10:30:00
+                                                                            - 13:30:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 673.928
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-check-circle me-1 small"></i>Paid
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/18">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#17</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Budi Santoso</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                K-Drama OST Live
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Hall B
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    22 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    14:00:00
+                                                                            - 16:20:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 1.806.748
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                    <i class="bi bi-hourglass-split me-1 small"></i>Pending
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/17">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#16</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Rudi Hartono</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Konser Pop Nusantara Vol. 3
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Exhibition Hall 1
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    22 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    14:30:00
+                                                                            - 17:30:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 385.372
+                            </span>
+                        </td>
+                        <td>
+                                                         
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"> 
+                                    confirmed 
+                                </span> 
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/16">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#15</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Siti Rahayu</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Stand Up Comedy Night: Prime Set
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Exhibition Hall 1
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    18 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    11:00:00
+                                                                            - 13:00:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 346.761
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                    <i class="bi bi-hourglass-split me-1 small"></i>Pending
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/15">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#14</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Siti Rahayu</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Konser Klasik Orchestra: Night Edition
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Exhibition Hall 1
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    20 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    16:00:00
+                                                                            - 18:30:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 162.776
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-check-circle me-1 small"></i>Paid
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/14">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#13</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Rudi Hartono</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Workshop Digital Marketing: Sprint
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Hall B
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    21 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    10:30:00
+                                                                            - 14:30:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 920.295
+                            </span>
+                        </td>
+                        <td>
+                                                         
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"> 
+                                    confirmed 
+                                </span> 
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/13">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#12</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Rudi Hartono</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Konser Pop Nusantara Vol. 3
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Grand Ballroom
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    21 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    12:00:00
+                                                                            - 15:00:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 643.860
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                    <i class="bi bi-x-circle me-1 small"></i>Cancelled
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/12">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                    <tr class="pemesanan-row">
+                        <td class="ps-4 text-muted">#11</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name fw-semibold">Budi Santoso</div>
+                                <div class="customer-phone text-muted small">
+                                    <i class="bi bi-telephone me-1"></i>081234567890
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                <i class="bi bi-film me-1 small"></i>
+                                Festival Film Indie: Pilihan Kurator
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="bi bi-building me-1"></i>
+                                Main Hall A
+                            </span>
+                        </td>
+                        <td>
+                            <div class="schedule-info">
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    18 Mar 2026
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    14:00:00
+                                                                            - 17:30:00
+                                                                    </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-success">
+                                Rp 455.704
+                            </span>
+                        </td>
+                        <td>
+                                                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                    <i class="bi bi-x-circle me-1 small"></i>Cancelled
+                                </span>
+                             
+                                                    </td> 
+                        <td class="text-end pe-4">
+                            <a class="btn btn-sm btn-outline-primary" href="http://127.0.0.1:8000/admin/pemesanans/11">
+                                <i class="bi bi-eye me-1"></i>Detail
+                            </a>
+                        </td>
+                    </tr>
+                                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4">
+        <nav class="d-flex justify-items-center justify-content-between">
+        <div class="d-flex justify-content-between flex-fill d-sm-none">
+            <ul class="pagination">
+                
+                                    <li class="page-item disabled" aria-disabled="true">
+                        <span class="page-link">&laquo; Previous</span>
+                    </li>
+                
+                
+                                    <li class="page-item">
+                        <a class="page-link" href="http://127.0.0.1:8000/admin/pemesanans?page=2" rel="next">Next &raquo;</a>
+                    </li>
+                            </ul>
+        </div>
+
+        <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
+            <div>
+                <p class="small text-muted">
+                    Showing
+                    <span class="fw-semibold">1</span>
+                    to
+                    <span class="fw-semibold">10</span>
+                    of
+                    <span class="fw-semibold">20</span>
+                    results
+                </p>
+            </div>
+
+            <div>
+                <ul class="pagination">
+                    
+                                            <li class="page-item disabled" aria-disabled="true" aria-label="&laquo; Previous">
+                            <span class="page-link" aria-hidden="true">&lsaquo;</span>
+                        </li>
+                    
+                    
+                                            
+                        
+                        
+                                                                                                                        <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://127.0.0.1:8000/admin/pemesanans?page=2">2</a></li>
+                                                                                                        
+                    
+                                            <li class="page-item">
+                            <a class="page-link" href="http://127.0.0.1:8000/admin/pemesanans?page=2" rel="next" aria-label="Next &raquo;">&rsaquo;</a>
+                        </li>
+                                    </ul>
+            </div>
+        </div>
+    </nav>
+
+    </div>
+
+    <style>
+        .pemesanan-row {
+            transition: all 0.2s ease;
+        }
+        .pemesanan-row:hover {
+            background: rgba(124, 58, 237, 0.04) !important;
+            transform: scale(1.002);
+        }
+        [data-theme="dark"] .pemesanan-row:hover {
+            background: rgba(124, 58, 237, 0.12) !important;
+        }
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .customer-name {
+            color: var(--adm-text);
+        }
+        .schedule-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .bg-primary-subtle {
+            background: rgba(124, 58, 237, 0.12) !important;
+        }
+        .bg-warning-subtle {
+            background: rgba(245, 158, 11, 0.12) !important;
+        }
+        .bg-success-subtle {
+            background: rgba(16, 185, 129, 0.12) !important;
+        }
+        .bg-danger-subtle {
+            background: rgba(239, 68, 68, 0.12) !important;
+        }
+        .bg-secondary-subtle {
+            background: rgba(100, 116, 139, 0.12) !important;
+        }
+        .text-success {
+            color: #10b981 !important;
+        }
+        [data-theme="dark"] .text-success {
+            color: #34d399 !important;
+        }
+        .empty-state {
+            padding: 2rem;
+        }
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        [data-theme="dark"] .empty-icon {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+        .input-group-text {
+            border-radius: 12px 0 0 12px;
+        }
+        .form-select.border-start-0,
+        .form-control.border-start-0 {
+            border-radius: 0 12px 12px 0;
+        }
+        @media (max-width: 768px) {
+            .page-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            .page-actions .btn {
+                width: 100%;
+            }
+            .filter-actions {
+                flex-direction: column;
+            }
+            .filter-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function() {
+        const root = document.documentElement;
+        const stored = localStorage.getItem('eventix-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initial = stored || (prefersDark ? 'dark' : 'light');
+        root.setAttribute('data-theme', initial);
+        const sidebarModeKey = 'eventix-admin-sidebar';
+        const sidebarModeStored = localStorage.getItem(sidebarModeKey);
+        if (sidebarModeStored === 'compact' && window.innerWidth >= 992) {
+            document.body.classList.add('sidebar-compact');
+        }
+        
+        // Theme Switch
+        const themeSwitch = document.getElementById('themeSwitch');
+        const themeChoices = themeSwitch ? themeSwitch.querySelectorAll('[data-theme-choice]') : [];
+        const syncTheme = () => {
+            const theme = root.getAttribute('data-theme') || 'light';
+            themeChoices.forEach((choice) => {
+                choice.classList.toggle('is-active', choice.getAttribute('data-theme-choice') === theme);
+            });
+        };
+        
+        if (themeSwitch) {
+            syncTheme();
+            themeChoices.forEach((choice) => {
+                choice.addEventListener('click', () => {
+                    const next = choice.getAttribute('data-theme-choice') || 'light';
+                    root.setAttribute('data-theme', next);
+                    localStorage.setItem('eventix-theme', next);
+                    syncTheme();
+                });
+            });
+        }
+
+        // Sidebar compact mode
+        const sidebarModeToggle = document.getElementById('sidebarModeToggle');
+        let sidebarTooltips = [];
+        const disposeSidebarTooltips = () => {
+            sidebarTooltips.forEach((tip) => tip.dispose());
+            sidebarTooltips = [];
+            document.querySelectorAll('#adminSidebar [data-bs-toggle="tooltip"]').forEach((el) => {
+                el.removeAttribute('data-bs-toggle');
+                el.removeAttribute('data-bs-placement');
+                el.removeAttribute('data-bs-title');
+                el.removeAttribute('title');
+            });
+        };
+        const initSidebarTooltips = () => {
+            if (typeof bootstrap === 'undefined') return;
+            disposeSidebarTooltips();
+            if (!document.body.classList.contains('sidebar-compact') || window.innerWidth < 992) return;
+
+            const tooltipItems = document.querySelectorAll('#adminSidebar .nav-link, #adminSidebar .dropdown-item');
+            tooltipItems.forEach((item) => {
+                const labelEl = item.querySelector('.label-text');
+                const label = (labelEl?.textContent || '').trim();
+                if (!label) return;
+                item.setAttribute('data-bs-toggle', 'tooltip');
+                item.setAttribute('data-bs-placement', 'right');
+                item.setAttribute('data-bs-title', label);
+                item.setAttribute('title', label);
+                sidebarTooltips.push(new bootstrap.Tooltip(item, {
+                    trigger: 'hover focus',
+                    container: 'body',
+                    customClass: 'admin-sidebar-tooltip',
+                }));
+            });
+        };
+        const syncSidebarMode = () => {
+            if (window.innerWidth < 992) {
+                document.body.classList.remove('sidebar-compact');
+                disposeSidebarTooltips();
+                return;
+            }
+            const mode = localStorage.getItem(sidebarModeKey) || 'expanded';
+            document.body.classList.toggle('sidebar-compact', mode === 'compact');
+            if (mode === 'compact') {
+                initSidebarTooltips();
+            } else {
+                disposeSidebarTooltips();
+            }
+        };
+        syncSidebarMode();
+
+        if (sidebarModeToggle) {
+            sidebarModeToggle.addEventListener('click', () => {
+                const compact = document.body.classList.toggle('sidebar-compact');
+                localStorage.setItem(sidebarModeKey, compact ? 'compact' : 'expanded');
+                if (compact) {
+                    initSidebarTooltips();
+                } else {
+                    disposeSidebarTooltips();
+                }
+            });
+        }
+
+        // In compact mode, parent dropdown icons should still navigate.
+        const compactParentLinks = document.querySelectorAll('#adminSidebar .nav-item > .nav-link.dropdown-toggle');
+        compactParentLinks.forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (window.innerWidth < 992 || !document.body.classList.contains('sidebar-compact')) {
+                    return;
+                }
+                const targetSelector = link.getAttribute('data-bs-target');
+                const collapseEl = targetSelector ? document.querySelector(targetSelector) : link.nextElementSibling;
+                const firstChildLink = collapseEl ? collapseEl.querySelector('.dropdown-item[href]') : null;
+                if (firstChildLink) {
+                    event.preventDefault();
+                    window.location.href = firstChildLink.getAttribute('href');
+                }
+            });
+        });
+
+        // Keyboard shortcut: Ctrl/Cmd + B to toggle compact sidebar (desktop only)
+        document.addEventListener('keydown', (event) => {
+            const isShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b';
+            if (!isShortcut || window.innerWidth < 992) return;
+
+            const activeTag = (document.activeElement?.tagName || '').toLowerCase();
+            const isTypingContext = ['input', 'textarea', 'select'].includes(activeTag) || document.activeElement?.isContentEditable;
+            if (isTypingContext) return;
+
+            event.preventDefault();
+            const compact = document.body.classList.toggle('sidebar-compact');
+            localStorage.setItem(sidebarModeKey, compact ? 'compact' : 'expanded');
+            if (compact) {
+                initSidebarTooltips();
+            } else {
+                disposeSidebarTooltips();
+            }
+        });
+        
+        // Mobile Sidebar
+        const sidebar = document.getElementById('adminSidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const overlay = document.getElementById('sidebarOverlay');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+            document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        
+        if (sidebarToggle) sidebarToggle.addEventListener('click', toggleSidebar);
+        if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+        window.addEventListener('resize', syncSidebarMode);
+        
+        // Close sidebar on route change (mobile)
+        window.addEventListener('popstate', closeSidebar);
+        
+        // System theme detection
+        if (!stored && window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            mq.addEventListener('change', (e) => {
+                if (!localStorage.getItem('eventix-theme')) {
+                    root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+                    syncTheme();
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>
+

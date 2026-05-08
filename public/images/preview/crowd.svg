@@ -1,0 +1,37 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f0f3d"/>
+      <stop offset="55%" stop-color="#2e1361"/>
+      <stop offset="100%" stop-color="#0f1848"/>
+    </linearGradient>
+    <radialGradient id="beamA" cx="24%" cy="12%" r="38%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamB" cx="74%" cy="18%" r="36%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.56"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#beamA)"/>
+  <rect width="1600" height="900" fill="url(#beamB)"/>
+  <g fill="#0b122f" opacity="0.72">
+    <path d="M0 900V680c88-70 188-108 310-106 129 2 262 50 376 122 150 95 309 151 466 140 165-11 301-81 448-156V900H0z"/>
+  </g>
+  <g fill="#f8fafc" opacity="0.42">
+    <circle cx="280" cy="710" r="14"/>
+    <circle cx="355" cy="735" r="13"/>
+    <circle cx="442" cy="722" r="12"/>
+    <circle cx="512" cy="742" r="13"/>
+    <circle cx="620" cy="724" r="14"/>
+    <circle cx="715" cy="742" r="12"/>
+    <circle cx="820" cy="723" r="13"/>
+    <circle cx="920" cy="744" r="13"/>
+    <circle cx="1018" cy="726" r="12"/>
+    <circle cx="1115" cy="744" r="14"/>
+    <circle cx="1208" cy="726" r="12"/>
+    <circle cx="1308" cy="742" r="13"/>
+  </g>
+</svg>

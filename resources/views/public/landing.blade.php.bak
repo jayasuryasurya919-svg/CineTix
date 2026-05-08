@@ -1,0 +1,4313 @@
+@extends('user.layouts.app')
+
+@section('content')
+<section class="landing-shell">
+    <section class="public-hero section-block reveal hero-section">
+        <div class="row g-5 align-items-start">
+            <div class="col-xl-8">
+                <span class="hero-pill">
+                    <i class="bi bi-dot"></i>Eventix • Pemesanan Resmi
+                </span>
+                <h1 class="hero-title mt-4 mb-4">Pesan Tiket Event Cepat, Rapi, dan Bebas Antre.</h1>
+
+                @component('components.search-bar', [
+                    'placeholder' => 'Cari event favoritmu...',
+                    'action' => route('public.showtimes')
+                ])
+                @endcomponent
+
+                <div class="action-group d-flex flex-wrap gap-3 mb-4 mt-4">
+                    <a class="btn btn-primary btn-lg" href="{{ route('public.showtimes') }}">
+                        <i class="bi bi-calendar-event me-2"></i>Lihat Jadwal
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.login') }}">
+                        <i class="bi bi-person me-2"></i>Login User
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.register') }}">
+                        <i class="bi bi-person-plus me-2"></i>Daftar
+                    </a>
+                    <a class="btn btn-outline-light btn-lg btn-admin" href="{{ route('admin.login') }}">
+                        <i class="bi bi-shield-lock me-2"></i>Admin
+                    </a>
+                </div>
+
+                <p class="hero-copy mb-0">
+                    Nikmati pengalaman pemesanan tiket yang modern dan efisien untuk berbagai event.
+                    Kelola reservasi Anda dengan mudah dan dapatkan tiket digital langsung di genggaman.
+                </p>
+
+                <div class="trust-row mt-4">
+                    <span class="trust-chip"><i class="bi bi-shield-check"></i>Transaksi Aman</span>
+                    <span class="trust-chip"><i class="bi bi-lightning-charge"></i>Konfirmasi Cepat</span>
+                    <span class="trust-chip"><i class="bi bi-qr-code-scan"></i>E-ticket Instan</span>
+                </div>
+
+                @if(!empty($quickCities))
+                    <div class="quick-filter mt-4">
+                        <span class="quick-label">Kota Populer:</span>
+                        <div class="quick-chips">
+                            <a class="quick-chip" href="{{ route('public.showtimes') }}">Semua</a>
+                            @foreach($quickCities as $city)
+                                <a class="quick-chip" href="{{ route('public.showtimes', ['kota' => $city]) }}">{{ $city }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <div class="col-xl-4">
+                @if(!empty($promoVouchers))
+                    <div class="promo-floating">
+                        <div class="promo-badge-container">
+                            <div class="promo-badge">
+                                <span class="promo-icon">🎟️</span>
+                                <div>
+                                    <div class="promo-badge-label">Promo Spesial</div>
+                                    <div class="promo-badge-count">{{ count($promoVouchers) }} voucher</div>
+                                </div>
+                            </div>
+                            <button class="promo-toggle" type="button" data-promo-toggle aria-label="Toggle promo details">▾</button>
+                        </div>
+                        <div class="promo-details hidden" data-promo-details>
+                            @foreach($promoVouchers as $promo)
+                                <div class="promo-item">
+                                    <div>
+                                        <div class="promo-code-badge">{{ $promo['code'] }}</div>
+                                        <div class="promo-info">
+                                            <div class="promo-value">{{ $promo['value'] }}</div>
+                                            <div class="promo-subtext">s.d. {{ $promo['valid_until'] ?? '-' }}</div>
+                                        </div>
+                                    </div>
+                                    @if(auth()->check())
+                                        <form method="post" action="{{ route('user.vouchers.claim') }}" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="code" value="{{ $promo['code'] }}">
+                                            <button type="submit" class="btn btn-xs btn-primary">Klaim</button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('user.login') }}" class="btn btn-xs btn-primary">Klaim</a>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    @if(!empty($featuredEvents))
+        <section class="section-block reveal featured-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Event yang sedang trending</h2>
+                <p class="section-subtitle">Pilihan event terpopuler yang bisa Anda booking sekarang juga.</p>
+            </div>
+            <div class="featured-wrap featured-wrap--overlay">
+                <button class="featured-nav" type="button" data-featured-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="featured-track" id="featuredTrack">
+                    @foreach($featuredEvents as $event)
+                        <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('{{ $event['poster'] }}');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">{{ $event['judul'] }}</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>{{ $event['genre'] ?? 'Event' }}</span>
+                                    <span><i class="bi bi-clock"></i>{{ $event['durasi'] ?? 0 }} menit</span>
+                                    <span><i class="bi bi-shield-check"></i>{{ $event['rating'] ?? 'SU' }}</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="{{ route('public.showtimes') }}">Lihat Jadwal</a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                <button class="featured-nav" type="button" data-featured-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    @endif
+
+    <section class="section-block reveal steps-section">
+        <div class="section-head text-center mb-4">
+            <h2 class="section-title">Tiga langkah menuju tiket digital Anda</h2>
+            <p class="section-subtitle">Proses booking yang cepat dan mudah.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">01</div>
+                    <h3>Pilih Event & Kota</h3>
+                    <p class="mb-0">Cari event favorit dari kota pilihan Anda.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">02</div>
+                    <h3>Pilih Jadwal & Kelas</h3>
+                    <p class="mb-0">Tentukan waktu dan tipe tiket yang sesuai.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">03</div>
+                    <h3>Bayar & Dapatkan Tiket</h3>
+                    <p class="mb-0">Selesaikan pembayaran, tiket langsung dikirim.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal testimonial-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">Testimoni</span>
+            <h2 class="section-title">Pengunjung suka pengalaman booking di Eventix.</h2>
+            <p class="section-subtitle">Cerita nyata dari pengguna yang sudah menggunakan Eventix.</p>
+        </div>
+        <div class="testimonial-wrap">
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Checkout cepat, e-ticket langsung masuk. Sangat membantu waktu event ramai."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-primary">AR</div>
+                    <div>
+                        <div class="name">Ari Rahman</div>
+                        <div class="role">Pengunjung</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Tampilan jadwalnya rapi, gampang pilih sesi tanpa takut bentrok."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-info">DN</div>
+                    <div>
+                        <div class="name">Dina Nur</div>
+                        <div class="role">Penonton event</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Verifikasi pembayaran cepat. Tidak perlu antri panjang lagi."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-success">MS</div>
+                    <div>
+                        <div class="name">Made Santika</div>
+                        <div class="role">User Eventix</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block reveal faq-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Pertanyaan yang sering ditanyakan.</h2>
+            <p class="section-subtitle">Jawaban cepat untuk hal yang paling sering ditanya.</p>
+        </div>
+        <div class="accordion faq-accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOneBody" aria-expanded="true" aria-controls="faqOneBody">
+                        Bagaimana cara mendapatkan e-ticket?
+                    </button>
+                </h2>
+                <div id="faqOneBody" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Setelah pembayaran dikonfirmasi admin, e-ticket otomatis tersedia di dashboard Anda.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwoBody" aria-expanded="false" aria-controls="faqTwoBody">
+                        Apakah bisa ganti jadwal?
+                    </button>
+                </h2>
+                <div id="faqTwoBody" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Hubungi admin sebelum jadwal dimulai. Perubahan bergantung kebijakan event.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThreeBody" aria-expanded="false" aria-controls="faqThreeBody">
+                        Bagaimana cara menggunakan voucher?
+                    </button>
+                </h2>
+                <div id="faqThreeBody" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Masukkan kode voucher saat checkout dan sistem akan menghitung potongannya otomatis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFourBody" aria-expanded="false" aria-controls="faqFourBody">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faqFourBody" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Data Anda dilindungi dengan keamanan berlapis dan akses terverifikasi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal feature-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-stars text-primary"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Kenapa Eventix?</h3>
+                    </div>
+                    <p class="text-muted mb-4">Dibangun untuk venue dengan kebutuhan operasional yang cepat dan akurat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Kelola event, studio, dan kelas tiket</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Riwayat pemesanan otomatis</li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Pencegahan tiket ganda</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-rocket text-info"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Cepat & Responsif</h3>
+                    </div>
+                    <p class="text-muted mb-4">Optimasi maksimal untuk performa tinggi dan load time minimal.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Cache otomatis</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Query teroptimasi</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Mobile-first design</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-shield-lock text-success"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Aman & Terpercaya</h3>
+                    </div>
+                    <p class="text-muted mb-4">Keamanan berlapis dengan standar industri yang ketat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Enkripsi SSL</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Auth terverifikasi</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Audit logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block cta-section text-center">
+        <h2 class="mb-4">Siap memulai?</h2>
+        <p class="mb-4">Buka akun Anda atau lihat jadwal event sekarang.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ route('public.showtimes') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar3 me-2"></i>Lihat Jadwal
+            </a>
+            <a href="{{ route('user.register') }}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-person-plus me-2"></i>Buat Akun
+            </a>
+        </div>
+    </section>
+</section>
+@endsection
+
+@push('styles')
+<style>
+.landing-shell {
+    background: var(--landing-bg, #f8fafc);
+    color: var(--landing-text, #0f172a);
+    padding: 2rem 1rem;
+}
+.hero-section {
+    padding: 60px 0;
+    min-height: 100vh;
+}
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.hero-copy {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    opacity: .88;
+}
+.hero-pill,
+.trust-chip,
+.quick-chip,
+.step-card,
+.featured-card,
+.testimonial-card,
+.promo-floating {
+    border-radius: 14px;
+}
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem 1rem;
+    background: rgba(99, 102, 241, .12);
+    border: 1px solid rgba(99, 102, 241, .2);
+    color: #4f46e5;
+}
+.action-group .btn {
+    min-width: 180px;
+}
+.trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 1rem;
+    background: rgba(99, 102, 241, .1);
+    font-size: .92rem;
+}
+.quick-filter {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .55rem 1rem;
+    border: 1px solid rgba(99, 102, 241, .3);
+    background: rgba(99, 102, 241, .1);
+    color: inherit;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+.quick-chip:hover {
+    background: rgba(99, 102, 241, .18);
+}
+.promo-floating {
+    background: rgba(99, 102, 241, .1);
+    border: 1px solid rgba(99, 102, 241, .18);
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+}
+.promo-badge-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+.promo-badge {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+}
+.promo-icon {
+    font-size: 1.9rem;
+}
+.promo-details {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+.promo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(99, 102, 241, .15);
+}
+.promo-code-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .8rem;
+    background: #6366f1;
+    color: white;
+    font-size: .8rem;
+    font-weight: 700;
+}
+.step-card,
+.featured-card,
+.testimonial-card,
+.feature-card {
+    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(148, 163, 184, .15);
+    padding: 1.75rem;
+}
+.step-card {
+    text-align: center;
+}
+.step-index {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #4f46e5;
+    margin-bottom: 1rem;
+}
+.featured-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+}
+.featured-card {
+    min-width: 250px;
+}
+.featured-media {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+}
+.featured-body {
+    margin-top: 1rem;
+}
+.featured-meta {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    font-size: .9rem;
+    opacity: .8;
+    margin-bottom: 1rem;
+}
+.testimonial-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+.testimonial-stars {
+    color: #f59e0b;
+    margin-bottom: .8rem;
+}
+.faq-accordion .accordion-button {
+    font-weight: 500;
+}
+.faq-accordion .accordion-button:not(.collapsed) {
+    color: #4f46e5;
+}
+.cta-section {
+    padding: 3rem 1.5rem;
+    background: rgba(99, 102, 241, .12);
+    border-radius: 18px;
+}
+.section-block {
+    padding: 3rem 0;
+}
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+}
+.section-subtitle {
+    opacity: .75;
+}
+@media (max-width: 768px) {
+    .hero-title { font-size: 2.2rem; }
+    .featured-track { gap: 1rem; }
+    .action-group { flex-direction: column; }
+    .action-group .btn { width: 100%; }
+}
+[data-theme="dark"] .landing-shell {
+    --landing-bg: #0f172a;
+    --landing-text: #f8fafc;
+}
+[data-theme="light"] .landing-shell {
+    --landing-bg: #f8fafc;
+    --landing-text: #0f172a;
+}
+@media (prefers-color-scheme: dark) {
+    .landing-shell { background: #0f172a; color: #f8fafc; }
+    .step-card,
+    .featured-card,
+    .testimonial-card,
+    .feature-card,
+    .promo-floating { background: rgba(15, 23, 42, .85); border-color: rgba(148, 163, 184, .2); color: #f8fafc; }
+    .hero-pill { background: rgba(99, 102, 241, .16); }
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const promoToggle = document.querySelector('[data-promo-toggle]');
+        const promoDetails = document.querySelector('[data-promo-details]');
+        if (promoToggle && promoDetails) {
+            promoToggle.addEventListener('click', function() {
+                promoDetails.classList.toggle('hidden');
+                this.textContent = promoDetails.classList.contains('hidden') ? '▾' : '▴';
+            });
+        }
+
+        const featuredNav = document.querySelectorAll('[data-featured-nav]');
+        const featuredTrack = document.getElementById('featuredTrack');
+        if (featuredNav.length && featuredTrack) {
+            featuredNav.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const direction = this.dataset.featuredNav;
+                    const scrollAmount = 300;
+                    if (direction === 'prev') {
+                        featuredTrack.scrollLeft -= scrollAmount;
+                    } else {
+                        featuredTrack.scrollLeft += scrollAmount;
+                    }
+                });
+            });
+        }
+    });
+</script>
+@endpush
+@extends('user.layouts.app')
+
+@section('content')
+<section class="landing-shell">
+    <!-- Hero Section -->
+    <section class="public-hero section-block reveal hero-section">
+        <div class="row g-5 align-items-start">
+            <div class="col-xl-8">
+                <span class="hero-pill">
+                    <i class="bi bi-dot"></i>Eventix &bull; Pemesanan Resmi
+                </span>
+                <h1 class="hero-title mt-4 mb-4">Pesan Tiket Event Cepat, Rapi, dan Bebas Antre.</h1>
+                
+                @component('components.search-bar', [
+                    'placeholder' => 'Cari event favoritmu...',
+                    'action' => route('public.showtimes')
+                ])
+                @endcomponent
+                
+                <div class="action-group d-flex flex-wrap gap-3 mb-4 mt-4">
+                    <a class="btn btn-primary btn-lg" href="{{ route('public.showtimes') }}">
+                        <i class="bi bi-calendar-event me-2"></i>Lihat Jadwal
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.login') }}">
+                        <i class="bi bi-person me-2"></i>Login User
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.register') }}">
+                        <i class="bi bi-person-plus me-2"></i>Daftar
+                    </a>
+                    <a class="btn btn-outline-light btn-lg btn-admin" href="{{ route('admin.login') }}">
+                        <i class="bi bi-shield-lock me-2"></i>Admin
+                    </a>
+                </div>
+                <p class="hero-copy mb-0">
+                    Nikmati pengalaman pemesanan tiket yang modern dan efisien untuk berbagai event.
+                    Kelola reservasi Anda dengan mudah dan dapatkan tiket digital langsung di genggaman.
+                </p>
+                <div class="trust-row mt-4">
+                    <span class="trust-chip"><i class="bi bi-shield-check"></i>Transaksi Aman</span>
+                    <span class="trust-chip"><i class="bi bi-lightning-charge"></i>Konfirmasi Cepat</span>
+                    <span class="trust-chip"><i class="bi bi-qr-code-scan"></i>E-ticket Instan</span>
+                </div>
+                @if(!empty($quickCities))
+                    <div class="quick-filter mt-4">
+                        <span class="quick-label">Kota Populer:</span>
+                        <div class="quick-chips">
+                            <a class="quick-chip" href="{{ route('public.showtimes') }}">Semua</a>
+                            @foreach($quickCities as $city)
+                                <a class="quick-chip" href="{{ route('public.showtimes', ['kota' => $city]) }}">{{ $city }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Floating Promo Badge -->
+            @if(!empty($promoVouchers))
+                <div class="promo-floating">
+                    <div class="promo-badge-container">
+                        <div class="promo-badge">
+                            <span class="promo-icon">🎟️</span>
+                            <div>
+                                <div class="promo-badge-label">Promo Spesial</div>
+                                <div class="promo-badge-count">{{ count($promoVouchers) }} voucher</div>
+                            </div>
+                        </div>
+                        <button class="promo-toggle" type="button" data-promo-toggle aria-label="Toggle promo details">
+                            ▾
+                        </button>
+                    </div>
+                    <div class="promo-details hidden" data-promo-details>
+                        @foreach ($promoVouchers as $promo)
+                            <div class="promo-item">
+                                <div class="promo-code-badge">{{ $promo['code'] }}</div>
+                                <div class="promo-info">
+                                    <div class="promo-value">{{ $promo['value'] }}</div>
+                                    <div class="promo-subtext">s.d. {{ $promo['valid_until'] ?? '-' }}</div>
+                                </div>
+                                @if (auth()->check())
+                                    <form method="post" action="{{ route('user.vouchers.claim') }}" class="m-0">
+                                        @csrf
+                                        <input type="hidden" name="code" value="{{ $promo['code'] }}">
+                                        <button type="submit" class="btn btn-xs btn-primary">Klaim</button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('user.login') }}" class="btn btn-xs btn-primary">Klaim</a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- Featured Events Section -->
+    @if(!empty($featuredEvents))
+        <section class="section-block reveal featured-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Event yang sedang trending</h2>
+                <p class="section-subtitle">Pilihan event terpopuler yang bisa Anda booking sekarang juga.</p>
+            </div>
+            <div class="featured-wrap featured-wrap--overlay">
+                <button class="featured-nav" type="button" data-featured-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="featured-track" id="featuredTrack">
+                    @foreach($featuredEvents as $event)
+                        <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('{{ $event['poster'] }}');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">{{ $event['judul'] }}</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>{{ $event['genre'] ?? 'Event' }}</span>
+                                    <span><i class="bi bi-clock"></i>{{ $event['durasi'] ?? 0 }} menit</span>
+                                    <span><i class="bi bi-shield-check"></i>{{ $event['rating'] ?? 'SU' }}</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="{{ route('public.showtimes') }}">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                <button class="featured-nav" type="button" data-featured-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    @endif
+
+    <!-- Steps Section -->
+    <section class="section-block reveal steps-section">
+        <div class="section-head text-center mb-4">
+            <h2 class="section-title">Tiga langkah menuju tiket digital Anda</h2>
+            <p class="section-subtitle">Proses booking yang cepat dan mudah.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">01</div>
+                    <h3>Pilih Event & Kota</h3>
+                    <p class="mb-0">Cari event favorit dari kota pilihan Anda.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">02</div>
+                    <h3>Pilih Jadwal & Kelas</h3>
+                    <p class="mb-0">Tentukan waktu dan tipe tiket yang sesuai.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">03</div>
+                    <h3>Bayar & Dapatkan Tiket</h3>
+                    <p class="mb-0">Selesaikan pembayaran, tiket langsung dikirim.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonial Section -->
+    <section class="section-block reveal testimonial-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">Testimoni</span>
+            <h2 class="section-title">Pengunjung suka pengalaman booking di Eventix.</h2>
+            <p class="section-subtitle">Cerita nyata dari pengguna yang sudah menggunakan Eventix.</p>
+        </div>
+        <div class="testimonial-wrap">
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Checkout cepat, e-ticket langsung masuk. Sangat membantu waktu event ramai."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-primary">AR</div>
+                    <div>
+                        <div class="name">Ari Rahman</div>
+                        <div class="role">Pengunjung</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Tampilan jadwalnya rapi, gampang pilih sesi tanpa takut bentrok."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-info">DN</div>
+                    <div>
+                        <div class="name">Dina Nur</div>
+                        <div class="role">Penonton event</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Verifikasi pembayaran cepat. Tidak perlu antri panjang lagi."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-success">MS</div>
+                    <div>
+                        <div class="name">Made Santika</div>
+                        <div class="role">User Eventix</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section-block reveal faq-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Pertanyaan yang sering ditanyakan.</h2>
+            <p class="section-subtitle">Jawaban cepat untuk hal yang paling sering ditanya.</p>
+        </div>
+        <div class="accordion faq-accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOneBody" aria-expanded="true" aria-controls="faqOneBody">
+                        Bagaimana cara mendapatkan e-ticket?
+                    </button>
+                </h2>
+                <div id="faqOneBody" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Setelah pembayaran dikonfirmasi admin, e-ticket otomatis tersedia di dashboard Anda.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwoBody" aria-expanded="false" aria-controls="faqTwoBody">
+                        Apakah bisa ganti jadwal?
+                    </button>
+                </h2>
+                <div id="faqTwoBody" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Hubungi admin sebelum jadwal dimulai. Perubahan bergantung kebijakan event.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThreeBody" aria-expanded="false" aria-controls="faqThreeBody">
+                        Bagaimana cara menggunakan voucher?
+                    </button>
+                </h2>
+                <div id="faqThreeBody" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Masukkan kode voucher saat checkout dan sistem akan menghitung potongannya otomatis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFourBody" aria-expanded="false" aria-controls="faqFourBody">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faqFourBody" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Data Anda dilindungi dengan keamanan berlapis dan akses terverifikasi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section-block reveal feature-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-stars text-primary"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Kenapa Eventix?</h3>
+                    </div>
+                    <p class="text-muted mb-4">Dibangun untuk venue dengan kebutuhan operasional yang cepat dan akurat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Kelola event, studio, dan kelas tiket</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Riwayat pemesanan otomatis</li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Pencegahan tiket ganda</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-rocket text-info"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Cepat & Responsif</h3>
+                    </div>
+                    <p class="text-muted mb-4">Optimasi maksimal untuk performa tinggi dan load time minimal.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Cache otomatis</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Query teroptimasi</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Mobile-first design</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-shield-lock text-success"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Aman & Terpercaya</h3>
+                    </div>
+                    <p class="text-muted mb-4">Keamanan berlapis dengan standar industri yang ketat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Enkripsi SSL</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Auth terverifikasi</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Audit logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section-block cta-section text-center">
+        <h2 class="mb-4">Siap memulai?</h2>
+        <p class="mb-4">Buka akun Anda atau lihat jadwal event sekarang.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ route('public.showtimes') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar3 me-2"></i>Lihat Jadwal
+            </a>
+            <a href="{{ route('user.register') }}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-person-plus me-2"></i>Buat Akun
+            </a>
+        </div>
+    </section>
+</section>
+
+@push('styles')
+<link href="{{ asset('css/landing.css') }}" rel="stylesheet">
+<style>
+    .landing-shell { background: var(--landing-bg,#fff); color: var(--landing-text,#000); padding: 2rem 1rem; }
+    .hero-section { padding: 60px 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .hero-title { font-size: 3rem; font-weight: bold; line-height: 1.2; margin-bottom: 2rem; }
+    .hero-copy { font-size: 1.1rem; line-height: 1.6; opacity: .9; }
+    .hero-pill { display: inline-block; padding: .5rem 1rem; background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.3); border-radius: 50px; font-size: .9rem; color: #6366f1; }
+    .trust-row, .quick-filter { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .trust-chip, .quick-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; background: rgba(99,102,241,.1); border-radius: 25px; font-size: .9rem; }
+    .quick-chip { background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.3); text-decoration: none; color: inherit; cursor: pointer; transition: all .3s ease; }
+    .quick-chip:hover { background: rgba(99,102,241,.25); border-color: rgba(99,102,241,.5); }
+    .promo-floating { position: relative; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); border-radius: 12px; padding: 1.5rem; backdrop-filter: blur(10px); max-width: 300px; }
+    .promo-badge-container { display: flex; justify-content: space-between; align-items: center; }
+    .promo-badge { display: flex; align-items: center; gap: 1rem; }
+    .promo-icon { font-size: 2rem; }
+    .promo-badge-label { font-weight: 600; font-size: .9rem; }
+    .promo-badge-count { font-size: .8rem; opacity: .8; }
+    .promo-toggle { background: 0; border: 0; cursor: pointer; font-size: 1.2rem; padding: 0; color: inherit; }
+    .promo-details { margin-top: 1rem; display: flex; flex-direction: column; gap: .75rem; max-height: 300px; overflow-y: auto; }
+    .promo-details.hidden { display: none; }
+    .promo-item { display: flex; justify-content: space-between; align-items: center; padding: .75rem; background: rgba(255,255,255,.05); border-radius: 8px; font-size: .85rem; }
+    .promo-code-badge { background: #6366f1; color: #fff; padding: .35rem .75rem; border-radius: 4px; font-weight: 600; font-size: .75rem; }
+    .promo-info { flex: 1; margin: 0 1rem; }
+    .promo-value { font-weight: 600; color: #6366f1; }
+    .promo-subtext { font-size: .75rem; opacity: .7; }
+    .step-card { padding: 2rem; background: rgba(99,102,241,.08); border-radius: 12px; border: 1px solid rgba(99,102,241,.15); text-align: center; }
+    .step-index { display: inline-block; font-size: 2rem; font-weight: bold; color: #6366f1; margin-bottom: 1rem; }
+    .step-card h3 { font-weight: 600; margin-bottom: .5rem; }
+    .featured-track { display: flex; gap: 1.5rem; overflow-x: auto; padding: 1rem 0; scroll-behavior: smooth; }
+    .featured-card { flex: 0 0 250px; border-radius: 12px; overflow: hidden; background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.15); transition: transform .3s ease; }
+    .featured-card:hover { transform: translateY(-5px); }
+    .featured-media { width: 100%; height: 200px; background-size: cover; background-position: center; }
+    .featured-body { padding: 1.5rem; }
+    .featured-title { font-weight: 600; margin-bottom: .75rem; line-height: 1.3; }
+    .featured-meta { display: flex; flex-direction: column; gap: .5rem; font-size: .85rem; opacity: .8; margin-bottom: 1rem; }
+    .featured-meta span { display: flex; align-items: center; gap: .5rem; }
+    .testimonial-wrap { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 1.5rem; }
+    .testimonial-card { padding: 1.5rem; background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.15); border-radius: 12px; }
+    .testimonial-stars { color: #fbbf24; margin-bottom: .75rem; font-size: .9rem; }
+    .testimonial-card p { margin-bottom: 1.5rem; font-style: italic; line-height: 1.6; }
+    .testimonial-user { display: flex; align-items: center; gap: 1rem; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: .8rem; color: #fff; }
+    .testimonial-user .name { font-weight: 600; font-size: .9rem; }
+    .testimonial-user .role { font-size: .8rem; opacity: .7; }
+    .faq-accordion .accordion-button { background: 0; border-color: rgba(99,102,241,.2); font-weight: 500; }
+    .faq-accordion .accordion-button:not(.collapsed) { background: rgba(99,102,241,.08); color: #6366f1; }
+    .faq-accordion .accordion-body { border-top: 1px solid rgba(99,102,241,.2); padding: 1rem 1.5rem; }
+    .feature-card { border: 1px solid rgba(99,102,241,.2); background: rgba(99,102,241,.05); transition: transform .3s ease; }
+    .feature-card:hover { transform: translateY(-5px); border-color: rgba(99,102,241,.4); }
+    .feature-icon { width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(99,102,241,.1); }
+    .feature-icon i { font-size: 1.5rem; }
+    .cta-section { padding: 4rem 2rem; background: rgba(99,102,241,.1); border-radius: 12px; margin: 3rem 0; }
+    .cta-section h2 { font-size: 2rem; font-weight: bold; }
+    .section-block { padding: 3rem 0; }
+    .section-head { margin-bottom: 2rem; }
+    .section-title { font-size: 2rem; font-weight: bold; margin-bottom: .75rem; }
+    .section-subtitle { font-size: 1rem; opacity: .75; }
+    .section-kicker { display: inline-block; color: #6366f1; font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
+    .glass-card { background: rgba(255,255,255,.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; }
+    .reveal { animation: fadeInUp .6s ease-out; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .featured-nav { background: rgba(99,102,241,.2); border: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: inherit; transition: all .3s ease; }
+    .featured-nav:hover { background: rgba(99,102,241,.4); }
+    .featured-nav i { font-size: 1.2rem; }
+    .action-group { margin-top: 1.5rem; }
+    .btn-admin { border-color: rgba(99,102,241,.5)!important; color: #6366f1!important; }
+    .btn-admin:hover { background: #6366f1!important; }
+    @media (max-width:768px) {
+        .hero-title { font-size: 2rem; }
+        .featured-card { flex: 0 0 150px; }
+        .cta-section { padding: 2rem 1rem; }
+        .d-flex.gap-3 { flex-direction: column; }
+        .d-flex.gap-3 .btn { width: 100%; }
+        .promo-floating { max-width: 100%; }
+    }
+    [data-theme="dark"] .landing-shell { --landing-bg: #0f172a; --landing-text: #f1f5f9; }
+    [data-theme="light"] .landing-shell { --landing-bg: #f8fafc; --landing-text: #1e293b; }
+    @media (prefers-color-scheme:dark) {
+        .landing-shell { --landing-bg: #0f172a; --landing-text: #f1f5f9; }
+        .hero-section { background: linear-gradient(135deg,rgba(15,23,42,.9) 0%,rgba(30,41,59,.9) 100%); }
+    }
+    @media (prefers-color-scheme:light) {
+        .landing-shell { --landing-bg: #f8fafc; --landing-text: #1e293b; }
+        .hero-section { background: linear-gradient(135deg,rgba(248,250,252,.95) 0%,rgba(241,245,249,.95) 100%); }
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const promoToggle = document.querySelector('[data-promo-toggle]');
+        const promoDetails = document.querySelector('[data-promo-details]');
+        if (promoToggle && promoDetails) {
+            promoToggle.addEventListener('click', function() {
+                promoDetails.classList.toggle('hidden');
+                this.textContent = promoDetails.classList.contains('hidden') ? '▾' : '▴';
+            });
+        }
+        const featuredNav = document.querySelectorAll('[data-featured-nav]');
+        const featuredTrack = document.getElementById('featuredTrack');
+        if (featuredNav && featuredTrack) {
+            featuredNav.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const direction = this.dataset.featuredNav;
+                    const scrollAmount = 300;
+                    if (direction === 'prev') {
+                        featuredTrack.scrollLeft -= scrollAmount;
+                    } else {
+                        featuredTrack.scrollLeft += scrollAmount;
+                    }
+                });
+            });
+        }
+    });
+</script>
+@endpush
+
+@endsection
+@extends('user.layouts.app')
+
+@section('content')
+<section class="landing-shell">
+    <!-- Hero Section -->
+    <section class="public-hero section-block reveal hero-section">
+        <div class="row g-5 align-items-start">
+            <div class="col-xl-8">
+                <span class="hero-pill">
+                    <i class="bi bi-dot"></i>Eventix &bull; Pemesanan Resmi
+                </span>
+                <h1 class="hero-title mt-4 mb-4">Pesan Tiket Event Cepat, Rapi, dan Bebas Antre.</h1>
+                
+                {{-- Search Bar Component --}}
+                @component('components.search-bar', [
+                    'placeholder' => 'Cari event favoritmu...',
+                    'action' => route('public.showtimes')
+                ])
+                @endcomponent
+                
+                <div class="action-group d-flex flex-wrap gap-3 mb-4 mt-4">
+                    <a class="btn btn-primary btn-lg" href="{{ route('public.showtimes') }}">
+                        <i class="bi bi-calendar-event me-2"></i>Lihat Jadwal
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.login') }}">
+                        <i class="bi bi-person me-2"></i>Login User
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ route('user.register') }}">
+                        <i class="bi bi-person-plus me-2"></i>Daftar
+                    </a>
+                    <a class="btn btn-outline-light btn-lg btn-admin" href="{{ route('admin.login') }}">
+                        <i class="bi bi-shield-lock me-2"></i>Admin
+                    </a>
+                </div>
+                <p class="hero-copy mb-0">
+                    Nikmati pengalaman pemesanan tiket yang modern dan efisien untuk berbagai event.
+                    Kelola reservasi Anda dengan mudah dan dapatkan tiket digital langsung di genggaman.
+                </p>
+                <div class="trust-row mt-4">
+                    <span class="trust-chip"><i class="bi bi-shield-check"></i>Transaksi Aman</span>
+                    <span class="trust-chip"><i class="bi bi-lightning-charge"></i>Konfirmasi Cepat</span>
+                    <span class="trust-chip"><i class="bi bi-qr-code-scan"></i>E-ticket Instan</span>
+                </div>
+                {{-- Quick City Filters --}}
+                @if(!empty($quickCities))
+                    <div class="quick-filter mt-4">
+                        <span class="quick-label">Kota Populer:</span>
+                        <div class="quick-chips">
+                            <a class="quick-chip" href="{{ route('public.showtimes') }}">Semua</a>
+                            @foreach($quickCities as $city)
+                                <a class="quick-chip" href="{{ route('public.showtimes', ['kota' => $city]) }}">{{ $city }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Floating Promo Badge -->
+            @if(!empty($promoVouchers))
+                <div class="promo-floating">
+                    <div class="promo-badge-container">
+                        <div class="promo-badge">
+                            <span class="promo-icon">🎟️</span>
+                            <div>
+                                <div class="promo-badge-label">Promo Spesial</div>
+                                <div class="promo-badge-count">{{ count($promoVouchers) }} voucher</div>
+                            </div>
+                        </div>
+                        <button class="promo-toggle" type="button" data-promo-toggle aria-label="Toggle promo details">
+                            ▾
+                        </button>
+                    </div>
+                    <div class="promo-details hidden" data-promo-details>
+                        @foreach ($promoVouchers as $promo)
+                            <div class="promo-item">
+                                <div class="promo-code-badge">{{ $promo['code'] }}</div>
+                                <div class="promo-info">
+                                    <div class="promo-value">{{ $promo['value'] }}</div>
+                                    <div class="promo-subtext">s.d. {{ $promo['valid_until'] ?? '-' }}</div>
+                                </div>
+                                @if (auth()->check())
+                                    <form method="post" action="{{ route('user.vouchers.claim') }}" class="m-0">
+                                        @csrf
+                                        <input type="hidden" name="code" value="{{ $promo['code'] }}">
+                                        <button type="submit" class="btn btn-xs btn-primary">Klaim</button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('user.login') }}" class="btn btn-xs btn-primary">Klaim</a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- Featured Events Section -->
+    @if(!empty($featuredEvents))
+        <section class="section-block reveal featured-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Event yang sedang trending</h2>
+                <p class="section-subtitle">Pilihan event terpopuler yang bisa Anda booking sekarang juga.</p>
+            </div>
+            <div class="featured-wrap featured-wrap--overlay">
+                <button class="featured-nav" type="button" data-featured-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="featured-track" id="featuredTrack">
+                    @foreach($featuredEvents as $event)
+                        <article class="featured-card">
+                            <div class="featured-media" style="background-image: url('{{ $event['poster'] }}');"></div>
+                            <div class="featured-body">
+                                <div class="featured-title">{{ $event['judul'] }}</div>
+                                <div class="featured-meta">
+                                    <span><i class="bi bi-tags"></i>{{ $event['genre'] ?? 'Event' }}</span>
+                                    <span><i class="bi bi-clock"></i>{{ $event['durasi'] ?? 0 }} menit</span>
+                                    <span><i class="bi bi-shield-check"></i>{{ $event['rating'] ?? 'SU' }}</span>
+                                </div>
+                                <a class="btn btn-outline-light btn-sm" href="{{ route('public.showtimes') }}">
+                                    Lihat Jadwal
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                <button class="featured-nav" type="button" data-featured-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    @endif
+
+    <!-- Steps Section -->
+    <section class="section-block reveal steps-section">
+        <div class="section-head text-center mb-4">
+            <h2 class="section-title">Tiga langkah menuju tiket digital Anda</h2>
+            <p class="section-subtitle">Proses booking yang cepat dan mudah.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">01</div>
+                    <h3>Pilih Event & Kota</h3>
+                    <p class="mb-0">Cari event favorit dari kota pilihan Anda.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">02</div>
+                    <h3>Pilih Jadwal & Kelas</h3>
+                    <p class="mb-0">Tentukan waktu dan tipe tiket yang sesuai.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-index">03</div>
+                    <h3>Bayar & Dapatkan Tiket</h3>
+                    <p class="mb-0">Selesaikan pembayaran, tiket langsung dikirim.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonial Section -->
+    <section class="section-block reveal testimonial-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">Testimoni</span>
+            <h2 class="section-title">Pengunjung suka pengalaman booking di Eventix.</h2>
+            <p class="section-subtitle">Cerita nyata dari pengguna yang sudah menggunakan Eventix.</p>
+        </div>
+        <div class="testimonial-wrap">
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Checkout cepat, e-ticket langsung masuk. Sangat membantu waktu event ramai."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-primary">AR</div>
+                    <div>
+                        <div class="name">Ari Rahman</div>
+                        <div class="role">Pengunjung</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Tampilan jadwalnya rapi, gampang pilih sesi tanpa takut bentrok."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-info">DN</div>
+                    <div>
+                        <div class="name">Dina Nur</div>
+                        <div class="role">Penonton event</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"Verifikasi pembayaran cepat. Tidak perlu antri panjang lagi."</p>
+                <div class="testimonial-user">
+                    <div class="avatar bg-success">MS</div>
+                    <div>
+                        <div class="name">Made Santika</div>
+                        <div class="role">User Eventix</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section-block reveal faq-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Pertanyaan yang sering ditanyakan.</h2>
+            <p class="section-subtitle">Jawaban cepat untuk hal yang paling sering ditanya.</p>
+        </div>
+        <div class="accordion faq-accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOneBody" aria-expanded="true" aria-controls="faqOneBody">
+                        Bagaimana cara mendapatkan e-ticket?
+                    </button>
+                </h2>
+                <div id="faqOneBody" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Setelah pembayaran dikonfirmasi admin, e-ticket otomatis tersedia di dashboard Anda.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwoBody" aria-expanded="false" aria-controls="faqTwoBody">
+                        Apakah bisa ganti jadwal?
+                    </button>
+                </h2>
+                <div id="faqTwoBody" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Hubungi admin sebelum jadwal dimulai. Perubahan bergantung kebijakan event.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThreeBody" aria-expanded="false" aria-controls="faqThreeBody">
+                        Bagaimana cara menggunakan voucher?
+                    </button>
+                </h2>
+                <div id="faqThreeBody" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Masukkan kode voucher saat checkout dan sistem akan menghitung potongannya otomatis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFourBody" aria-expanded="false" aria-controls="faqFourBody">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faqFourBody" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Data Anda dilindungi dengan keamanan berlapis dan akses terverifikasi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section-block reveal feature-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-stars text-primary"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Kenapa Eventix?</h3>
+                    </div>
+                    <p class="text-muted mb-4">Dibangun untuk venue dengan kebutuhan operasional yang cepat dan akurat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Kelola event, studio, dan kelas tiket</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Riwayat pemesanan otomatis</li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Pencegahan tiket ganda</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-rocket text-info"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Cepat & Responsif</h3>
+                    </div>
+                    <p class="text-muted mb-4">Optimasi maksimal untuk performa tinggi dan load time minimal.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Cache otomatis</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-info me-2"></i>Query teroptimasi</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Mobile-first design</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-3">
+                            <i class="bi bi-shield-lock text-success"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Aman & Terpercaya</h3>
+                    </div>
+                    <p class="text-muted mb-4">Keamanan berlapis dengan standar industri yang ketat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Enkripsi SSL</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Auth terverifikasi</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Audit logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section-block cta-section text-center">
+        <h2 class="mb-4">Siap memulai?</h2>
+        <p class="mb-4">Buka akun Anda atau lihat jadwal event sekarang.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ route('public.showtimes') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar3 me-2"></i>Lihat Jadwal
+            </a>
+            <a href="{{ route('user.register') }}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-person-plus me-2"></i>Buat Akun
+            </a>
+        </div>
+    </section>
+</section>
+
+<style>
+/* Landing Page Styling */
+.landing-shell {
+    background: var(--landing-bg, #fff);
+    color: var(--landing-text, #000);
+    padding: 2rem 1rem;
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 60px 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: bold;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+}
+
+.hero-copy {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+.hero-pill {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 50px;
+    font-size: 0.9rem;
+    color: #6366f1;
+}
+
+.trust-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 25px;
+    font-size: 0.9rem;
+}
+
+/* Floating Promo */
+.promo-floating {
+    position: relative;
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+    max-width: 300px;
+}
+
+.promo-badge-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.promo-badge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.promo-icon {
+    font-size: 2rem;
+}
+
+.promo-badge-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.promo-badge-count {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.promo-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0;
+    color: inherit;
+}
+
+.promo-details {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.promo-details.hidden {
+    display: none;
+}
+
+.promo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.promo-code-badge {
+    background: #6366f1;
+    color: white;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.promo-info {
+    flex: 1;
+    margin: 0 1rem;
+}
+
+.promo-value {
+    font-weight: 600;
+    color: #6366f1;
+}
+
+.promo-subtext {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+/* Step Cards */
+.step-card {
+    padding: 2rem;
+    background: rgba(99, 102, 241, 0.08);
+    border-radius: 12px;
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    text-align: center;
+}
+
+.step-index {
+    display: inline-block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #6366f1;
+    margin-bottom: 1rem;
+}
+
+.step-card h3 {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.step-card p {
+    font-size: 0.95rem;
+    opacity: 0.8;
+}
+
+/* Featured Section */
+.featured-track {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+    scroll-behavior: smooth;
+}
+
+.featured-card {
+    flex: 0 0 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.featured-card:hover {
+    transform: translateY(-5px);
+}
+
+.featured-media {
+    width: 100%;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+}
+
+.featured-body {
+    padding: 1.5rem;
+}
+
+.featured-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+}
+
+.featured-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-bottom: 1rem;
+}
+
+.featured-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Testimonials */
+.testimonial-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.testimonial-card {
+    padding: 1.5rem;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    border-radius: 12px;
+}
+
+.testimonial-stars {
+    color: #fbbf24;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.testimonial-card p {
+    margin-bottom: 1.5rem;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.testimonial-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    color: white;
+}
+
+.testimonial-user .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.testimonial-user .role {
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+/* FAQ */
+.faq-accordion .accordion-button {
+    background: transparent;
+    border-color: rgba(99, 102, 241, 0.2);
+    font-weight: 500;
+}
+
+.faq-accordion .accordion-button:not(.collapsed) {
+    background: rgba(99, 102, 241, 0.08);
+    color: #6366f1;
+}
+
+.faq-accordion .accordion-body {
+    border-top: 1px solid rgba(99, 102, 241, 0.2);
+    padding: 1rem 1.5rem;
+}
+
+/* Features */
+.feature-card {
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgba(99, 102, 241, 0.05);
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(99, 102, 241, 0.4);
+}
+
+.feature-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.feature-icon i {
+    font-size: 1.5rem;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 4rem 2rem;
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 12px;
+    margin: 3rem 0;
+}
+
+.cta-section h2 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* Section Styling */
+.section-block {
+    padding: 3rem 0;
+}
+
+.section-head {
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.75rem;
+}
+
+.section-subtitle {
+    font-size: 1rem;
+    opacity: 0.75;
+}
+
+.section-kicker {
+    display: inline-block;
+    color: #6366f1;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .featured-card {
+        flex: 0 0 150px;
+    }
+
+    .cta-section {
+        padding: 2rem 1rem;
+    }
+
+    .d-flex.gap-3 {
+        flex-direction: column;
+    }
+
+    .d-flex.gap-3 .btn {
+        width: 100%;
+    }
+
+    .promo-floating {
+        max-width: 100%;
+    }
+}
+
+/* Dark Mode */
+[data-theme="dark"] .landing-shell,
+@media (prefers-color-scheme: dark) {
+    .landing-shell {
+        --landing-bg: #0f172a;
+        --landing-text: #f1f5f9;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    }
+}
+
+/* Light Mode */
+[data-theme="light"] .landing-shell,
+@media (prefers-color-scheme: light) {
+    .landing-shell {
+        --landing-bg: #f8fafc;
+        --landing-text: #1e293b;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
+    }
+}
+
+/* Quick Filter */
+.quick-filter {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.quick-label {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.quick-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.quick-chip {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.quick-chip:hover {
+    background: rgba(99, 102, 241, 0.25);
+    border-color: rgba(99, 102, 241, 0.5);
+}
+
+/* Glass Card */
+.glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+/* Reveal Animation */
+.reveal {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Navigation Buttons */
+.featured-nav {
+    background: rgba(99, 102, 241, 0.2);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    transition: all 0.3s ease;
+}
+
+.featured-nav:hover {
+    background: rgba(99, 102, 241, 0.4);
+}
+
+.featured-nav i {
+    font-size: 1.2rem;
+}
+
+/* Action Group */
+.action-group {
+    margin-top: 1.5rem;
+}
+
+.btn-admin {
+    border-color: rgba(99, 102, 241, 0.5) !important;
+    color: #6366f1 !important;
+}
+
+.btn-admin:hover {
+    background: #6366f1 !important;
+}
+</style>
+
+@push('scripts')
+<script>
+    // Promo Toggle
+    document.addEventListener('DOMContentLoaded', function() {
+        const promoToggle = document.querySelector('[data-promo-toggle]');
+        const promoDetails = document.querySelector('[data-promo-details]');
+
+        if (promoToggle && promoDetails) {
+            promoToggle.addEventListener('click', function() {
+                promoDetails.classList.toggle('hidden');
+                this.textContent = promoDetails.classList.contains('hidden') ? '▾' : '▴';
+            });
+        }
+
+        // Featured Carousel Navigation
+        const featuredNav = document.querySelectorAll('[data-featured-nav]');
+        const featuredTrack = document.getElementById('featuredTrack');
+
+        if (featuredNav && featuredTrack) {
+            featuredNav.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const direction = this.dataset.featuredNav;
+                    const scrollAmount = 300;
+                    if (direction === 'prev') {
+                        featuredTrack.scrollLeft -= scrollAmount;
+                    } else {
+                        featuredTrack.scrollLeft += scrollAmount;
+                    }
+                });
+            });
+        }
+    });
+</script>
+@endpush
+
+@endsection
+                    <a class="btn btn-outline-light btn-lg" href="<?php echo e(route('user.login')); ?>">
+                        <i class="bi bi-person me-2"></i>Login User
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" href="<?php echo e(route('user.register')); ?>">
+                        <i class="bi bi-person-plus me-2"></i>Daftar
+                    </a>
+                    <a class="btn btn-outline-light btn-lg btn-admin" href="<?php echo e(route('admin.login')); ?>">
+                        <i class="bi bi-shield-lock me-2"></i>Admin
+                    </a>
+                </div>
+                <p class="hero-copy mb-0">
+                    Nikmati pengalaman pemesanan tiket yang modern dan efisien untuk berbagai event.
+                    Kelola reservasi Anda dengan mudah dan dapatkan tiket digital langsung di genggaman.
+                </p>
+                <div class="trust-row mt-4">
+                    <span class="trust-chip"><i class="bi bi-shield-check"></i>Transaksi Aman</span>
+                    <span class="trust-chip"><i class="bi bi-lightning-charge"></i>Konfirmasi Cepat</span>
+                    <span class="trust-chip"><i class="bi bi-qr-code-scan"></i>E-ticket Instan</span>
+                </div>
+                <?php if(!empty($quickCities)): ?>
+                    <div class="quick-filter mt-4">
+                        <span class="quick-label">Kota Populer:</span>
+                        <div class="quick-chips">
+                            <a class="quick-chip" href="<?php echo e(route('public.showtimes')); ?>">Semua</a>
+                            <?php $__currentLoopData = $quickCities; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $city): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <a class="quick-chip" href="<?php echo e(route('public.showtimes', ['kota' => $city])); ?>"><?php echo e($city); ?></a>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Floating Promo Badge -->
+            <?php if(!empty($promoVouchers)): ?>
+                <div class="promo-floating">
+                    <div class="promo-badge-container">
+                        <div class="promo-badge">
+                            <span class="promo-icon">🎟️</span>
+                            <div>
+                                <div class="promo-badge-label">Promo Spesial</div>
+                                <div class="promo-badge-count">{{ count($promoVouchers) }} voucher</div>
+                            </div>
+                        </div>
+                        <button class="promo-toggle" type="button" data-promo-toggle aria-label="Toggle promo details">
+                            ▾
+                        </button>
+                    </div>
+                    <div class="promo-details" data-promo-details>
+                        @foreach ($promoVouchers as $promo)
+                            <div class="promo-item">
+                                <div class="promo-code-badge">{{ $promo['code'] }}</div>
+                                <div class="promo-info">
+                                    <div class="promo-value">{{ $promo['value'] }}</div>
+                                    <div class="promo-subtext">s.d. {{ $promo['valid_until'] ?? '-' }}</div>
+                                </div>
+                                @if (auth()->check())
+                                    <form method="post" action="{{ route('user.vouchers.claim') }}" class="m-0">
+                                        @csrf
+                                        <input type="hidden" name="code" value="{{ $promo['code'] }}">
+                                        <button type="submit" class="btn btn-xs btn-primary">Klaim</button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('user.login') }}" class="btn btn-xs btn-primary">Klaim</a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <section class="section-block reveal featured-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Event yang sedang trending</h2>
+                <p class="section-subtitle">Pilihan event terpopuler yang bisa Anda booking sekarang juga.</p>
+            </div>
+            <?php if(!empty($featuredEvents)): ?>
+                <div class="featured-wrap featured-wrap--overlay">
+                    <button class="featured-nav" type="button" data-featured-nav="prev" aria-label="Sebelumnya">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div class="featured-track" id="featuredTrack">
+                        <?php $__currentLoopData = $featuredEvents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $event): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <article class="featured-card">
+                                <div class="featured-media" style="background-image: url('<?php echo e($event['poster']); ?>');"></div>
+                                <div class="featured-body">
+                                    <div class="featured-title"><?php echo e($event['judul']); ?></div>
+                                    <div class="featured-meta">
+                                        <span><i class="bi bi-tags"></i><?php echo e($event['genre'] ?? 'Event'); ?></span>
+                                        <span><i class="bi bi-clock"></i><?php echo e($event['durasi'] ?? 0); ?> menit</span>
+                                        <span><i class="bi bi-shield-check"></i><?php echo e($event['rating'] ?? 'SU'); ?></span>
+                                    </div>
+                                    <a class="btn btn-outline-light btn-sm" href="<?php echo e(route('public.showtimes')); ?>">
+                                        Lihat Jadwal
+                                    </a>
+                                </div>
+                            </article>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                    <button class="featured-nav" type="button" data-featured-nav="next" aria-label="Berikutnya">
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <section class="section-block reveal steps-section">
+            <div class="section-head text-center mb-4">
+                <h2 class="section-title">Tiga langkah menuju tiket digital Anda</h2>
+                <p class="section-subtitle">Proses booking yang cepat dan mudah.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-index">01</div>
+                        <h3>Pilih Event & Kota</h3>
+                        <p class="mb-0">Cari event favorit dari kota pilihan Anda.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-index">02</div>
+                        <h3>Pilih Jadwal & Kelas</h3>
+                        <p class="mb-0">Tentukan waktu dan tipe tiket yang sesuai.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-index">03</div>
+                        <h3>Bayar & Dapatkan Tiket</h3>
+                        <p class="mb-0">Selesaikan pembayaran, tiket langsung dikirim.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+@endsection
+                    <?php $__currentLoopData = $popularEvents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $event): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <article class="popular-card">
+                            <div class="popular-media" style="background-image: url('<?php echo e($event['poster']); ?>');"></div>
+                            <div class="popular-body">
+                                <div class="popular-title"><?php echo e($event['judul']); ?></div>
+                                <div class="popular-meta">
+                                    <span><i class="bi bi-tags"></i><?php echo e($event['genre'] ?? 'Event'); ?></span>
+                                    <span><i class="bi bi-people"></i><?php echo e($event['total_booked']); ?> booking</span>
+                                </div>
+                                <div class="popular-actions">
+                                    <a class="btn btn-outline-light btn-sm" href="<?php echo e(route('public.showtimes')); ?>">Lihat Jadwal</a>
+                                    <span class="popular-chip"><?php echo e($event['rating'] ?? 'SU'); ?></span>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+                <button class="featured-nav carousel-nav" type="button" data-popular-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <?php if(!empty($cityHighlights)): ?>
+        <section class="section-block reveal city-section">
+            <div class="section-head text-center mb-4">
+                <span class="section-kicker">Kota Favorit</span>
+                <h2 class="section-title">Event ramai di kota-kota ini.</h2>
+                <p class="section-subtitle">Pilih kota untuk melihat jadwal terdekat.</p>
+            </div>
+            <div class="carousel-wrap city-wrap">
+                <?php
+                    $cityGradients = [
+                        'linear-gradient(135deg, rgba(30, 64, 175, 0.85), rgba(6, 182, 212, 0.7))',
+                        'linear-gradient(135deg, rgba(59, 130, 246, 0.85), rgba(99, 102, 241, 0.7))',
+                        'linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(56, 189, 248, 0.7))',
+                        'linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(56, 189, 248, 0.7))',
+                        'linear-gradient(135deg, rgba(12, 74, 110, 0.85), rgba(34, 197, 94, 0.6))',
+                        'linear-gradient(135deg, rgba(30, 58, 138, 0.85), rgba(14, 165, 233, 0.7))',
+                    ];
+                ?>
+                <button class="featured-nav carousel-nav" type="button" data-city-nav="prev" aria-label="Sebelumnya">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="city-track" id="cityTrack">
+                <?php $__currentLoopData = $cityHighlights; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $city): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <a class="city-card city-card--featured" style="--city-gradient: <?php echo e($cityGradients[$loop->index % count($cityGradients)]); ?>;" href="<?php echo e(route('public.showtimes', ['kota' => $city['kota']])); ?>">
+                        <span class="city-badge">Favorit</span>
+                        <div class="city-name"><?php echo e($city['kota']); ?></div>
+                        <div class="city-meta">
+                            <span><i class="bi bi-building"></i><?php echo e($city['total_venues']); ?> venue</span>
+                            <span><i class="bi bi-calendar3"></i><?php echo e($city['total_sessions']); ?> sesi</span>
+                        </div>
+                    </a>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+                <button class="featured-nav carousel-nav" type="button" data-city-nav="next" aria-label="Berikutnya">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <section class="section-block reveal preview-section">
+        <div class="glass-card overflow-hidden preview-card">
+            <div class="preview-head">
+                <div>
+                    <span class="preview-kicker">Preview Eventix</span>
+                    <p class="preview-subtitle mb-0">Cuplikan suasana event dan pengalaman booking yang lebih cepat.</p>
+                </div>
+                <?php if(count($previewItems) > 1): ?>
+                    <div class="preview-controls">
+                        <div class="preview-dots">
+                            <?php $__currentLoopData = $previewItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="<?php echo e($loop->index); ?>" class="preview-dot <?php echo e($loop->first ? 'active' : ''); ?>" aria-label="Slide <?php echo e($loop->iteration); ?>" aria-current="<?php echo e($loop->first ? 'true' : 'false'); ?>"></button>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                        <button class="preview-nav-btn" type="button" data-bs-target="#previewCarousel" data-bs-slide="prev" aria-label="Sebelumnya">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button class="preview-nav-btn" type="button" data-bs-target="#previewCarousel" data-bs-slide="next" aria-label="Berikutnya">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div id="previewCarousel" class="carousel slide preview-carousel" data-bs-pause="hover">
+
+                <div class="carousel-inner">
+                    <?php $__currentLoopData = $previewItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <div class="carousel-item <?php echo e($loop->first ? 'active' : ''); ?>">
+                            <?php if($item['kind'] === 'video'): ?>
+                                <video class="w-100 d-block preview-media preview-video" <?php if(!empty($item['poster'])): ?> poster="<?php echo e($item['poster']); ?>" <?php endif; ?> controls preload="metadata" playsinline muted>
+                                    <?php $__currentLoopData = ($item['sources'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $source): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <source src="<?php echo e($source['src']); ?>" type="<?php echo e($source['type']); ?>">
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </video>
+                                <div class="preview-time" data-preview-time>00:00 / --:--</div>
+                            <?php else: ?>
+                                <img src="<?php echo e($item['src']); ?>" alt="<?php echo e($item['title']); ?>" class="w-100 d-block preview-media preview-image" loading="<?php echo e($loop->first ? 'eager' : 'lazy'); ?>">
+                            <?php endif; ?>
+                            <div class="preview-caption">
+                                <h3 class="mb-1"><?php echo e($item['title']); ?></h3>
+                                <p class="mb-0"><?php echo e($item['subtitle']); ?></p>
+                            </div>
+                        </div>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal testimonial-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">Testimoni</span>
+            <h2 class="section-title">Pengunjung suka pengalaman booking di Eventix.</h2>
+            <p class="section-subtitle">Cerita nyata dari pengguna yang sudah menggunakan Eventix.</p>
+        </div>
+        <div class="testimonial-wrap">
+            <button class="featured-nav testimonial-nav" type="button" data-testimonial-nav="prev" aria-label="Sebelumnya">
+                <i class="bi bi-arrow-left"></i>
+            </button>
+            <div class="testimonial-track">
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Checkout cepat, e-ticket langsung masuk. Sangat membantu waktu event ramai."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">AR</div>
+                    <div>
+                        <div class="name">Ari Rahman</div>
+                        <div class="role">Pengunjung</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Tampilan jadwalnya rapi, gampang pilih sesi tanpa takut bentrok."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">DN</div>
+                    <div>
+                        <div class="name">Dina Nur</div>
+                        <div class="role">Penonton event</div>
+                    </div>
+                </div>
+            </article>
+            <article class="testimonial-card">
+                <div class="testimonial-stars">*****</div>
+                <p>"Verifikasi pembayaran cepat. Tidak perlu antri panjang lagi."</p>
+                <div class="testimonial-user">
+                    <div class="avatar">MS</div>
+                    <div>
+                        <div class="name">Made Santika</div>
+                        <div class="role">User Eventix</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block reveal faq-section">
+        <div class="section-head text-center mb-4">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Pertanyaan yang sering ditanyakan.</h2>
+            <p class="section-subtitle">Jawaban cepat untuk hal yang paling sering ditanya.</p>
+        </div>
+        <div class="faq-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="faqSearch" placeholder="Cari pertanyaan...">
+        </div>
+        <div class="accordion faq-accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOneBody" aria-expanded="true" aria-controls="faqOneBody">
+                        Bagaimana cara mendapatkan e-ticket?
+                    </button>
+                </h2>
+                <div id="faqOneBody" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Setelah pembayaran dikonfirmasi admin, e-ticket otomatis tersedia di dashboard Anda.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwoBody" aria-expanded="false" aria-controls="faqTwoBody">
+                        Apakah bisa ganti jadwal?
+                    </button>
+                </h2>
+                <div id="faqTwoBody" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Hubungi admin sebelum jadwal dimulai. Perubahan bergantung kebijakan event.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThreeBody" aria-expanded="false" aria-controls="faqThreeBody">
+                        Bagaimana cara menggunakan voucher?
+                    </button>
+                </h2>
+                <div id="faqThreeBody" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Masukkan kode voucher saat checkout dan sistem akan menghitung potongannya otomatis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFourBody" aria-expanded="false" aria-controls="faqFourBody">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faqFourBody" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Data Anda dilindungi dengan keamanan berlapis dan akses terverifikasi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal feature-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-primary-soft rounded-3 me-3">
+                            <i class="bi bi-stars text-primary"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Kenapa Eventix?</h3>
+                    </div>
+                    <p class="text-muted mb-4">Dibangun untuk venue dengan kebutuhan operasional yang cepat dan akurat.</p>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Kelola event, studio, dan kelas tiket</li>
+                        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Riwayat pemesanan otomatis</li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Pencegahan tiket ganda</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-info-soft rounded-3 me-3">
+                            <i class="bi bi-lightning-charge text-info"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Fitur Utama</h3>
+                    </div>
+                    <ul class="list-unstyled mb-0 text-muted feature-list">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Dashboard admin real-time</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Pemesanan terintegrasi</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-info me-2"></i>Laporan mudah diunduh</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Antarmuka responsif</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="glass-card p-4 h-100 feature-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon bg-success-soft rounded-3 me-3">
+                            <i class="bi bi-headset text-success"></i>
+                        </div>
+                        <h3 class="h5 mb-0">Dukungan</h3>
+                    </div>
+                    <p class="text-muted mb-4">Tim kami siap membantu implementasi dan training admin.</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-envelope-fill me-2 text-success"></i>
+                        <span>support@eventix.test</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-whatsapp me-2 text-success"></i>
+                        <span>+62 812-0000-0000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block reveal cta-section">
+        <div class="cta-shell">
+            <div class="cta-copy">
+                <span class="section-kicker">Siap Mulai?</span>
+                <h2 class="cta-title">Buka jadwal event terbaik hari ini.</h2>
+                <p class="cta-subtitle">Jelajahi berbagai event, booking dalam hitungan menit, dan gunakan e-ticket tanpa antre.</p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-primary btn-lg" href="<?php echo e(route('public.showtimes')); ?>">
+                    <i class="bi bi-calendar-event me-2"></i>Jelajah Jadwal
+                </a>
+                <a class="btn btn-outline-light btn-lg" href="<?php echo e(route('user.register')); ?>">
+                    <i class="bi bi-person-plus me-2"></i>Buat Akun
+                </a>
+            </div>
+        </div>
+    </section>
+</section>
+
+<style>
+.landing-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    position: relative;
+    isolation: isolate;
+    padding: clamp(0.72rem, 0.9vw, 1.05rem);
+    border-radius: 28px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: linear-gradient(145deg, rgba(2, 6, 23, 0.55), rgba(8, 20, 44, 0.35));
+    box-shadow:
+        inset 0 1px 0 rgba(148, 163, 184, 0.15),
+        0 24px 60px rgba(2, 6, 23, 0.35);
+}
+.landing-shell::before,
+.landing-shell::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(36px);
+    z-index: -1;
+    pointer-events: none;
+}
+.landing-shell::before {
+    width: 280px;
+    height: 280px;
+    top: -70px;
+    right: -60px;
+    background: rgba(59, 130, 246, 0.22);
+}
+.landing-shell::after {
+    width: 220px;
+    height: 220px;
+    left: -50px;
+    bottom: 40px;
+    background: rgba(6, 182, 212, 0.16);
+}
+.landing-shell.bg-elegant {
+    background:
+        radial-gradient(circle at 14% 14%, rgba(125, 211, 252, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.12), transparent 34%),
+        linear-gradient(148deg, rgba(3, 8, 24, 0.64), rgba(12, 24, 52, 0.45));
+}
+.landing-shell.bg-elegant::before {
+    background: rgba(56, 189, 248, 0.2);
+}
+.landing-shell.bg-elegant::after {
+    background: rgba(37, 99, 235, 0.16);
+}
+.landing-shell.bg-aurora {
+    background:
+        radial-gradient(circle at 18% 16%, rgba(34, 211, 238, 0.2), transparent 34%),
+        radial-gradient(circle at 86% 78%, rgba(99, 102, 241, 0.2), transparent 36%),
+        radial-gradient(circle at 52% 108%, rgba(16, 185, 129, 0.16), transparent 30%),
+        linear-gradient(145deg, rgba(2, 6, 23, 0.58), rgba(15, 23, 42, 0.4));
+}
+.landing-shell.bg-aurora::before {
+    background: rgba(34, 211, 238, 0.2);
+}
+.landing-shell.bg-aurora::after {
+    background: rgba(99, 102, 241, 0.18);
+}
+.landing-shell.bg-cinematic {
+    background:
+        radial-gradient(circle at 16% 14%, rgba(251, 146, 60, 0.16), transparent 34%),
+        radial-gradient(circle at 84% 78%, rgba(236, 72, 153, 0.14), transparent 36%),
+        linear-gradient(152deg, rgba(7, 10, 24, 0.7), rgba(20, 24, 45, 0.55));
+}
+.landing-shell.bg-cinematic::before {
+    background: rgba(251, 146, 60, 0.2);
+}
+.landing-shell.bg-cinematic::after {
+    background: rgba(236, 72, 153, 0.16);
+}
+.landing-shell.bg-luminous {
+    background:
+        radial-gradient(circle at 10% 12%, rgba(14, 165, 233, 0.24), transparent 34%),
+        radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.2), transparent 30%),
+        radial-gradient(circle at 78% 84%, rgba(16, 185, 129, 0.16), transparent 28%),
+        linear-gradient(150deg, rgba(4, 9, 24, 0.68), rgba(10, 25, 53, 0.5));
+}
+.landing-shell.bg-luminous::before {
+    background: rgba(56, 189, 248, 0.22);
+}
+.landing-shell.bg-luminous::after {
+    background: rgba(129, 140, 248, 0.2);
+}
+.section-block {
+    margin: 0;
+    padding: 0.6rem 0;
+    border-radius: 20px;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    background: linear-gradient(160deg, rgba(10, 18, 38, 0.62), rgba(8, 20, 44, 0.45));
+    box-shadow: 0 18px 36px rgba(2, 6, 23, 0.2);
+}
+.public-hero.section-block {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: clamp(0.68rem, 0.75vw + 0.65rem, 1.2rem) 0 0.8rem;
+}
+.section-head {
+    max-width: 760px;
+    margin-inline: auto;
+}
+.section-kicker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    gap: 0.4rem;
+}
+.section-kicker::before,
+.section-kicker::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.5);
+    border: 1px solid rgba(56, 189, 248, 0.6);
+    display: inline-block;
+}
+.featured-section .section-title {
+    font-size: clamp(2.2rem, 3.4vw, 3.4rem);
+    margin-top: 0.9rem;
+}
+.featured-kicker {
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    gap: 0.6rem;
+    background: rgba(14, 165, 233, 0.2);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.featured-kicker::before,
+.featured-kicker::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.9);
+    border: 0;
+}
+.section-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+    margin-top: 0.85rem;
+}
+.section-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+}
+.step-card {
+    height: 100%;
+    border-radius: 20px;
+    padding: 1.6rem;
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.8), rgba(10, 25, 53, 0.75));
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    box-shadow: 0 16px 30px rgba(2, 6, 23, 0.25);
+}
+.step-card h3 {
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.step-card p {
+    color: rgba(226, 232, 240, 0.75);
+}
+.step-index {
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+}
+.landing-insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.landing-insight-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 1.4rem;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 34%),
+        linear-gradient(150deg, rgba(15, 23, 42, 0.78), rgba(8, 20, 44, 0.72));
+    box-shadow: 0 18px 34px rgba(2, 6, 23, 0.24);
+}
+.landing-insight-card::after {
+    content: "";
+    position: absolute;
+    right: -22px;
+    bottom: -28px;
+    width: 110px;
+    height: 110px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 68%);
+    pointer-events: none;
+}
+.landing-insight-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.26);
+    color: #7dd3fc;
+    font-size: 1.15rem;
+}
+.landing-insight-label {
+    margin-top: 1rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(125, 211, 252, 0.88);
+    font-weight: 700;
+}
+.landing-insight-value {
+    margin-top: 0.4rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #f8fafc;
+}
+.landing-insight-copy {
+    margin-top: 0.55rem;
+    color: rgba(226, 232, 240, 0.75);
+    line-height: 1.65;
+}
+.featured-wrap {
+    display: grid;
+    align-items: stretch;
+}
+.featured-wrap--overlay {
+    position: relative;
+    padding: 0 2.8rem;
+}
+.featured-wrap--overlay .featured-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+.featured-wrap--overlay .featured-nav[data-featured-nav="prev"] {
+    left: 0.4rem;
+}
+.featured-wrap--overlay .featured-nav[data-featured-nav="next"] {
+    right: 0.4rem;
+}
+.carousel-wrap {
+    position: relative;
+    display: grid;
+    align-items: stretch;
+    padding: 0 3.1rem;
+}
+.carousel-wrap .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(8, 16, 34, 0.9);
+    box-shadow: 0 12px 22px rgba(2, 6, 23, 0.4);
+    line-height: 1;
+    font-size: 1.05rem;
+}
+@media (max-width: 991.98px) {
+    .landing-insight-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.carousel-wrap .carousel-nav[data-upcoming-nav="prev"],
+.carousel-wrap .carousel-nav[data-popular-nav="prev"] {
+    left: 0.4rem;
+}
+.carousel-wrap .carousel-nav[data-upcoming-nav="next"],
+.carousel-wrap .carousel-nav[data-popular-nav="next"] {
+    right: 0.4rem;
+}
+.city-wrap .carousel-nav[data-city-nav="prev"] {
+    left: -0.6rem;
+}
+.city-wrap .carousel-nav[data-city-nav="next"] {
+    right: -0.6rem;
+}
+.featured-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 1fr);
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0 0.9rem;
+    scrollbar-gutter: stable both-edges;
+}
+.featured-track::-webkit-scrollbar {
+    height: 8px;
+}
+.featured-track::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.4);
+}
+.upcoming-track,
+.popular-track,
+.city-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 1fr);
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0 0.9rem;
+    scrollbar-gutter: stable both-edges;
+}
+.upcoming-track::-webkit-scrollbar,
+.popular-track::-webkit-scrollbar,
+.city-track::-webkit-scrollbar {
+    height: 8px;
+}
+.upcoming-track::-webkit-scrollbar-thumb,
+.popular-track::-webkit-scrollbar-thumb,
+.city-track::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.4);
+}
+.featured-card {
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.featured-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.featured-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.featured-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+}
+.featured-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.featured-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.9rem;
+}
+.featured-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.featured-nav {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(6, 14, 32, 0.8);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 10px 20px rgba(2, 6, 23, 0.35);
+}
+.featured-nav:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(30, 41, 59, 0.8);
+}
+.featured-card .btn {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.upcoming-card {
+    height: 100%;
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.upcoming-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.upcoming-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.upcoming-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.upcoming-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.upcoming-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.65rem;
+}
+.upcoming-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.upcoming-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: auto;
+}
+.upcoming-actions .btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.upcoming-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: #facc15;
+    align-self: flex-start;
+}
+.popular-card {
+    height: 100%;
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(17, 31, 62, 0.92), rgba(8, 18, 40, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 20px 34px rgba(2, 6, 23, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+.popular-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 28px 48px rgba(2, 6, 23, 0.45);
+}
+.popular-media {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+}
+.popular-body {
+    padding: 1.2rem 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.popular-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+.popular-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.9rem;
+}
+.popular-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.popular-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: auto;
+}
+.popular-actions .btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 0.55rem 1rem;
+}
+.popular-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: #facc15;
+    align-self: flex-start;
+}
+.city-card {
+    scroll-snap-align: start;
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.75), rgba(12, 26, 52, 0.7));
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.city-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.25);
+}
+.city-card--featured {
+    position: relative;
+    overflow: hidden;
+    padding: 1.35rem 1.4rem 1.5rem;
+    border-radius: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: var(--city-gradient);
+    box-shadow: 0 20px 36px rgba(2, 6, 23, 0.35);
+}
+.city-card--featured::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18), transparent 55%);
+    opacity: 0.7;
+    pointer-events: none;
+}
+.city-card--featured::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+}
+.city-card--featured .city-name,
+.city-card--featured .city-meta {
+    position: relative;
+    z-index: 1;
+}
+.city-card--featured .city-meta {
+    color: rgba(226, 232, 240, 0.9);
+}
+.city-card--featured:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 46px rgba(2, 6, 23, 0.45);
+}
+.city-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.6rem;
+}
+.city-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+}
+.city-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.85rem;
+}
+.city-meta i {
+    margin-right: 0.35rem;
+    color: #38bdf8;
+}
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.testimonial-wrap {
+    display: block;
+    width: 100%;
+}
+.testimonial-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(320px, 420px);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.4rem;
+    padding-inline: 0.25rem;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+}
+.testimonial-nav {
+    display: none;
+}
+.testimonial-card {
+    scroll-snap-align: start;
+    border-radius: 18px;
+    padding: 1.4rem;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(12, 26, 52, 0.84));
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    box-shadow: 0 16px 30px rgba(2, 6, 23, 0.25);
+}
+.testimonial-stars {
+    color: #facc15;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+}
+.testimonial-user {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+.testimonial-user .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #7c6bff, #4ea3ff);
+    color: #fff;
+    font-weight: 700;
+}
+.testimonial-user .name {
+    font-weight: 700;
+}
+.testimonial-user .role {
+    font-size: 0.8rem;
+    color: rgba(226, 232, 240, 0.65);
+}
+.faq-search {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto 1rem;
+}
+.faq-search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(226, 232, 240, 0.7);
+}
+.faq-search input {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    background: rgba(15, 23, 42, 0.7);
+    color: #e2e8f0;
+    padding: 0.6rem 1rem 0.6rem 2.6rem;
+}
+.faq-search input::placeholder {
+    color: rgba(226, 232, 240, 0.6);
+}
+.faq-accordion .accordion-item {
+    border: 0;
+    background: transparent;
+    margin-bottom: 0.8rem;
+}
+.faq-accordion .accordion-button {
+    border-radius: 14px !important;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.86), rgba(12, 26, 52, 0.82));
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: #e2e8f0;
+    font-weight: 700;
+}
+.faq-accordion .accordion-button:not(.collapsed) {
+    box-shadow: none;
+    border-color: rgba(56, 189, 248, 0.55);
+}
+.faq-accordion .accordion-body {
+    border-radius: 0 0 14px 14px;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    border-top: none;
+    background: rgba(15, 23, 42, 0.6);
+    color: rgba(226, 232, 240, 0.8);
+}
+.trend-card {
+    border-radius: 24px;
+    padding: 1.6rem 2rem;
+    background: linear-gradient(135deg, rgba(7, 15, 36, 0.9), rgba(12, 34, 63, 0.85));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+.trend-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+    margin: 0.6rem 0 0.4rem;
+}
+.trend-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+    max-width: 520px;
+}
+.trend-stat {
+    min-width: 200px;
+    text-align: right;
+}
+.trend-value {
+    font-size: clamp(2rem, 2vw + 1rem, 3rem);
+    font-weight: 800;
+    color: #38bdf8;
+}
+.trend-label {
+    color: rgba(226, 232, 240, 0.7);
+}
+.public-hero {
+    min-height: auto;
+    padding: clamp(0.68rem, 0.75vw + 0.65rem, 1.2rem) 0 0.8rem;
+    position: relative;
+    overflow: hidden;
+}
+.public-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(2, 6, 23, 0.28) 0%, rgba(2, 6, 23, 0.12) 38%, rgba(2, 6, 23, 0.08) 100%);
+}
+.hero-video {
+    position: absolute;
+    inset: -12% -8%;
+    z-index: 0;
+    opacity: 0.35;
+    pointer-events: none;
+}
+.hero-video video,
+.hero-video .hero-video-fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.hero-light-image {
+    display: none;
+    position: absolute;
+    inset: -8% -4%;
+    z-index: 0;
+    pointer-events: none;
+}
+.hero-light-image .hero-light-fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+.public-hero > .row {
+    position: relative;
+    z-index: 1;
+}
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgba(59, 130, 246, 0.5);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    color: #93c5fd;
+    background: rgba(30, 64, 175, 0.18);
+}
+.hero-pill .bi {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+.hero-title {
+    font-family: "DM Sans", sans-serif;
+    font-size: clamp(2rem, 4.8vw, 4.7rem);
+    line-height: 1.08;
+    font-weight: 700;
+    max-width: 820px;
+    letter-spacing: -0.02em;
+}
+.hero-copy {
+    max-width: 860px;
+    font-size: clamp(1rem, 0.8vw + 0.75rem, 1.45rem);
+    color: rgba(226, 232, 240, 0.72);
+}
+.trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+.trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    color: #cbd5f5;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.trust-chip i {
+    font-size: 1rem;
+    color: #38bdf8;
+}
+.quick-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+.quick-label {
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.85);
+}
+.quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+.quick-chip {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e2e8f0;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    background: rgba(15, 23, 42, 0.6);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.quick-chip:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(30, 41, 59, 0.8);
+}
+.action-group .btn {
+    min-width: 158px;
+}
+.landing-shell .btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.landing-shell .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(2, 6, 23, 0.25);
+}
+.hero-stat-card {
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(17, 32, 63, 0.92), rgba(14, 28, 58, 0.88));
+    border: 1px solid rgba(37, 99, 235, 0.45);
+    padding: 1.75rem;
+    box-shadow: 0 20px 48px rgba(6, 10, 24, 0.35);
+    animation: floaty 8s ease-in-out infinite;
+}
+.promo-stack {
+    display: grid;
+    gap: 0.9rem;
+}
+.promo-card {
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    background: linear-gradient(150deg, rgba(15, 23, 42, 0.9), rgba(12, 26, 52, 0.86));
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 16px 28px rgba(2, 6, 23, 0.25);
+}
+.promo-toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1080;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    font-weight: 600;
+}
+.promo-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.promo-toast.is-success {
+    background: rgba(16, 185, 129, 0.92);
+    color: #ecfdf5;
+}
+.promo-toast.is-error {
+    background: rgba(239, 68, 68, 0.92);
+    color: #fef2f2;
+}
+.promo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+.promo-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+    background: #facc15;
+}
+.promo-value {
+    font-weight: 700;
+    color: #38bdf8;
+}
+.promo-title {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+.promo-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.6);
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+.promo-cap {
+    color: rgba(226, 232, 240, 0.75);
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+.promo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.8rem;
+}
+.status-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 0.5rem;
+}
+.hero-badge {
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(14, 116, 144, 0.35);
+    color: #bfdbfe;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+}
+.hero-stat-number {
+    font-size: clamp(2rem, 1vw + 1.6rem, 3.8rem);
+    line-height: 1;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.stat-blue { color: #60a5fa; }
+.stat-cyan { color: #22d3ee; }
+.stat-violet { color: #a78bfa; }
+.hero-stat-label {
+    color: rgba(226, 232, 240, 0.78);
+    font-size: 0.95rem;
+}
+.hero-separator {
+    border-color: rgba(148, 163, 184, 0.25);
+    margin: 1.4rem 0;
+}
+.hero-stat-copy {
+    color: rgba(148, 163, 184, 0.92);
+    text-align: center;
+}
+.preview-card {
+    border: 1px solid var(--ct-border);
+    max-width: 1220px;
+    margin-inline: auto;
+    padding: 0.85rem;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(15, 23, 42, 0.2));
+}
+.preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0.2rem 0.8rem 0.2rem;
+}
+.preview-kicker {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #93c5fd;
+    background: rgba(30, 64, 175, 0.26);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+}
+.preview-subtitle {
+    margin-top: 0.35rem;
+    color: rgba(203, 213, 225, 0.9);
+    font-size: 0.92rem;
+}
+.preview-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.preview-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+}
+.preview-dot {
+    width: 7px;
+    height: 7px;
+    border: 0;
+    border-radius: 999px;
+    opacity: 0.55;
+    background: rgba(191, 219, 254, 0.95);
+}
+.preview-dot.active {
+    opacity: 1;
+    transform: scale(1.2);
+}
+.preview-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.preview-nav-btn:hover {
+    border-color: rgba(96, 165, 250, 0.55);
+    background: rgba(30, 41, 59, 0.72);
+}
+.preview-carousel .carousel-item {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.preview-media {
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    max-height: min(54vh, 560px);
+}
+.preview-video {
+    filter: brightness(1.06) contrast(1.07) saturate(1.08);
+    transform: translateZ(0);
+}
+.preview-caption {
+    position: absolute;
+    inset: 1rem 1rem auto 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.22), rgba(2, 6, 23, 0.74));
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+    backdrop-filter: blur(2px);
+}
+.preview-caption h3 {
+    font-size: clamp(1rem, 1.1vw, 1.35rem);
+    font-weight: 700;
+}
+.preview-caption p {
+    color: rgba(226, 232, 240, 0.9);
+    font-size: 0.92rem;
+}
+.preview-time {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 3;
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #e2e8f0;
+    background: rgba(2, 6, 23, 0.64);
+    border: 1px solid rgba(148, 163, 184, 0.38);
+}
+.feature-card {
+    border: 1px solid var(--ct-border);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.1);
+    border-color: var(--ct-primary);
+}
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+.feature-icon i {
+    font-size: 1.25rem !important;
+}
+.feature-card:hover .feature-icon {
+    transform: scale(1.08);
+}
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+}
+.feature-list li i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.bg-primary-soft { background: rgba(59, 130, 246, 0.15); }
+.bg-info-soft { background: rgba(6, 182, 212, 0.15); }
+.bg-success-soft { background: rgba(16, 185, 129, 0.15); }
+
+@keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.cta-shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.8rem, 2vw + 1rem, 2.6rem);
+    border-radius: 24px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, rgba(7, 15, 36, 0.9), rgba(12, 34, 63, 0.85));
+    box-shadow: 0 24px 50px rgba(2, 6, 23, 0.35);
+}
+.cta-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+    margin: 0.7rem 0 0.6rem;
+}
+.cta-subtitle {
+    color: rgba(226, 232, 240, 0.75);
+    max-width: 520px;
+}
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+[data-theme="light"] .landing-shell {
+    gap: 1.25rem;
+    border-color: rgba(59, 130, 246, 0.2);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(244, 248, 252, 0.92));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 18px 44px rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .section-block {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(59, 130, 246, 0.18);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .public-hero.section-block {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+[data-theme="light"] .landing-shell.bg-elegant {
+    background:
+        radial-gradient(circle at 11% 14%, rgba(147, 197, 253, 0.34), transparent 36%),
+        radial-gradient(circle at 90% 84%, rgba(125, 211, 252, 0.28), transparent 34%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.9));
+}
+[data-theme="light"] .landing-shell.bg-elegant::before {
+    background: rgba(59, 130, 246, 0.16);
+}
+[data-theme="light"] .landing-shell.bg-elegant::after {
+    background: rgba(14, 165, 233, 0.13);
+}
+[data-theme="light"] .landing-shell.bg-aurora {
+    background:
+        radial-gradient(circle at 12% 16%, rgba(103, 232, 249, 0.34), transparent 35%),
+        radial-gradient(circle at 88% 80%, rgba(165, 180, 252, 0.32), transparent 36%),
+        radial-gradient(circle at 50% 108%, rgba(134, 239, 172, 0.26), transparent 32%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.95), rgba(240, 249, 255, 0.92));
+}
+[data-theme="light"] .landing-shell.bg-aurora::before {
+    background: rgba(34, 211, 238, 0.16);
+}
+[data-theme="light"] .landing-shell.bg-aurora::after {
+    background: rgba(99, 102, 241, 0.14);
+}
+[data-theme="light"] .landing-shell.bg-cinematic {
+    background:
+        radial-gradient(circle at 14% 16%, rgba(254, 215, 170, 0.35), transparent 34%),
+        radial-gradient(circle at 86% 82%, rgba(251, 207, 232, 0.33), transparent 35%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.9));
+}
+[data-theme="light"] .landing-shell.bg-cinematic::before {
+    background: rgba(251, 146, 60, 0.15);
+}
+[data-theme="light"] .landing-shell.bg-cinematic::after {
+    background: rgba(236, 72, 153, 0.13);
+}
+[data-theme="light"] .landing-shell.bg-luminous {
+    background:
+        radial-gradient(circle at 12% 14%, rgba(147, 197, 253, 0.22), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(196, 181, 253, 0.18), transparent 30%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.98), rgba(242, 247, 252, 0.95));
+}
+[data-theme="light"] .landing-shell.bg-luminous::before {
+    background: rgba(14, 165, 233, 0.1);
+}
+[data-theme="light"] .landing-shell.bg-luminous::after {
+    background: rgba(99, 102, 241, 0.08);
+}
+[data-theme="light"] .public-hero {
+    min-height: auto;
+}
+[data-theme="light"] .public-hero::before {
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.6) 36%, rgba(255, 255, 255, 0.28) 100%);
+}
+[data-theme="light"] .hero-video {
+    display: none;
+}
+[data-theme="light"] .hero-light-image {
+    display: block;
+}
+[data-theme="light"] .hero-light-image .hero-light-fallback {
+    filter: saturate(0.96) brightness(1.02);
+}
+[data-theme="light"] .public-hero .hero-title {
+    color: #ffffff !important;
+    max-width: 720px;
+    text-shadow: 0 6px 22px rgba(15, 23, 42, 0.55);
+}
+[data-theme="light"] .public-hero .hero-pill {
+    color: #ffffff !important;
+    background: rgba(15, 23, 42, 0.32);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+[data-theme="light"] .public-hero .hero-copy {
+    color: rgba(255, 255, 255, 0.96) !important;
+    text-shadow: 0 4px 18px rgba(15, 23, 42, 0.5);
+}
+[data-theme="light"] .trust-chip {
+    background: rgba(255, 255, 255, 0.82);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .trust-chip i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .quick-label {
+    color: #334155;
+}
+[data-theme="light"] .quick-chip {
+    background: rgba(255, 255, 255, 0.82);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .quick-chip:hover {
+    background: rgba(191, 219, 254, 0.5);
+}
+[data-theme="light"] .section-kicker {
+    background: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+[data-theme="light"] .section-kicker::before,
+[data-theme="light"] .section-kicker::after {
+    background: rgba(59, 130, 246, 0.35);
+    border-color: rgba(59, 130, 246, 0.4);
+}
+[data-theme="light"] .section-subtitle {
+    color: #475569;
+}
+[data-theme="light"] .step-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .step-card p {
+    color: #475569;
+}
+[data-theme="light"] .featured-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .featured-title {
+    color: #0f172a;
+}
+[data-theme="light"] .featured-meta {
+    color: #475569;
+}
+[data-theme="light"] .featured-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .featured-nav {
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(148, 163, 184, 0.4);
+}
+[data-theme="light"] .upcoming-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .upcoming-title {
+    color: #0f172a;
+}
+[data-theme="light"] .upcoming-meta {
+    color: #475569;
+}
+[data-theme="light"] .upcoming-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .popular-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .popular-title {
+    color: #0f172a;
+}
+[data-theme="light"] .popular-meta {
+    color: #475569;
+}
+[data-theme="light"] .popular-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .city-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #0f172a;
+}
+[data-theme="light"] .city-meta {
+    color: #475569;
+}
+[data-theme="light"] .city-meta i {
+    color: #0ea5e9;
+}
+[data-theme="light"] .testimonial-card {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .testimonial-user .role {
+    color: #64748b;
+}
+[data-theme="light"] .faq-search i {
+    color: #64748b;
+}
+[data-theme="light"] .faq-search input {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .faq-accordion .accordion-button {
+    background: linear-gradient(160deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #0f172a;
+}
+[data-theme="light"] .faq-accordion .accordion-body {
+    background: #ffffff;
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #475569;
+}
+[data-theme="light"] .trend-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(226, 232, 240, 0.85));
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .trend-subtitle,
+[data-theme="light"] .trend-label {
+    color: #475569;
+}
+[data-theme="light"] .cta-shell {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(226, 232, 240, 0.85));
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .cta-subtitle {
+    color: #475569;
+}
+[data-theme="light"] .hero-stat-card {
+    background: #ffffff;
+    border-color: rgba(59, 130, 246, 0.3);
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .promo-card {
+    background: linear-gradient(150deg, #ffffff, #f8fafc);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+[data-theme="light"] .promo-title {
+    color: #0f172a;
+}
+[data-theme="light"] .promo-code {
+    background: rgba(226, 232, 240, 0.7);
+    color: #0f172a;
+}
+[data-theme="light"] .promo-cap,
+[data-theme="light"] .promo-footer {
+    color: #475569;
+}
+[data-theme="light"] .hero-stat-card h2 {
+    color: #0f172a;
+}
+[data-theme="light"] .hero-badge {
+    color: #0c4a6e;
+    background: rgba(14, 116, 144, 0.14);
+    border-color: rgba(14, 116, 144, 0.28);
+}
+[data-theme="light"] .stat-blue { color: #2563eb; }
+[data-theme="light"] .stat-cyan { color: #0891b2; }
+[data-theme="light"] .stat-violet { color: #7c3aed; }
+[data-theme="light"] .hero-stat-label {
+    color: #334155;
+}
+[data-theme="light"] .hero-stat-copy {
+    color: #475569;
+}
+[data-theme="light"] .preview-caption {
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.74), rgba(248, 250, 252, 0.96));
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #0f172a;
+}
+[data-theme="light"] .preview-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(248, 250, 252, 0.9));
+}
+[data-theme="light"] .preview-kicker {
+    color: #1d4ed8;
+    background: rgba(191, 219, 254, 0.55);
+    border-color: rgba(59, 130, 246, 0.35);
+}
+[data-theme="light"] .preview-subtitle {
+    color: #334155;
+}
+[data-theme="light"] .preview-caption p {
+    color: #334155;
+}
+[data-theme="light"] .preview-time {
+    color: #0f172a;
+    background: rgba(248, 250, 252, 0.92);
+    border-color: rgba(148, 163, 184, 0.42);
+}
+[data-theme="light"] .preview-dots {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: rgba(148, 163, 184, 0.3);
+}
+[data-theme="light"] .preview-dot {
+    background: #475569;
+}
+[data-theme="light"] .preview-nav-btn {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(148, 163, 184, 0.4);
+}
+[data-theme="light"] .feature-card h3,
+[data-theme="light"] .feature-card span {
+    color: #0f172a;
+}
+[data-theme="light"] .feature-card .text-muted,
+[data-theme="light"] .feature-card .feature-list li {
+    color: #334155 !important;
+}
+[data-theme="light"] .bg-primary-soft { background: rgba(59, 130, 246, 0.1); }
+[data-theme="light"] .bg-info-soft { background: rgba(6, 182, 212, 0.1); }
+[data-theme="light"] .bg-success-soft { background: rgba(16, 185, 129, 0.1); }
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-shell * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .public-hero {
+        min-height: auto;
+    }
+}
+@media (max-width: 991.98px) {
+    .hero-title {
+        max-width: 100%;
+    }
+    .hero-copy {
+        max-width: 100%;
+    }
+}
+@media (max-width: 575.98px) {
+    .landing-shell {
+        gap: 1rem;
+        padding: 0.58rem;
+        border-radius: 18px;
+    }
+    .section-block {
+        padding: 0.35rem 0.6rem;
+    }
+    .section-title {
+        font-size: 1.35rem;
+    }
+    .section-subtitle {
+        font-size: 0.85rem;
+        display: none;
+    }
+    .hero-copy {
+        font-size: 0.95rem;
+    }
+    .trust-row,
+    .quick-filter {
+        gap: 0.45rem;
+    }
+    .action-group .btn.btn-lg {
+        width: 100%;
+    }
+    .hero-stat-card {
+        padding: 1.25rem;
+    }
+    .promo-card {
+        padding: 0.85rem;
+    }
+    .promo-stack {
+        display: none;
+    }
+    .btn-admin {
+        display: none;
+    }
+    .preview-section,
+    .testimonial-section,
+    .faq-section,
+    .trend-section {
+        display: none;
+    }
+    .featured-card,
+    .popular-card,
+    .upcoming-card {
+        border-radius: 14px;
+    }
+    .upcoming-section .col-md-6:nth-child(n+3),
+    .popular-section .col-md-6:nth-child(n+3),
+    .city-section .city-card:nth-child(n+5) {
+        display: none;
+    }
+    .testimonial-section .testimonial-card:nth-child(n+3) {
+        display: none;
+    }
+    .preview-caption {
+        inset: 0.6rem 0.6rem auto 0.6rem;
+        padding: 0.65rem 0.75rem;
+    }
+    .preview-caption p {
+        font-size: 0.83rem;
+    }
+    .preview-media {
+        max-height: 240px;
+    }
+    .preview-time {
+        top: 0.6rem;
+        right: 0.6rem;
+        font-size: 0.74rem;
+        padding: 0.28rem 0.55rem;
+    }
+    .preview-card {
+        padding: 0.55rem;
+    }
+    .preview-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+    .preview-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .featured-wrap {
+        grid-template-columns: 1fr;
+    }
+    .featured-wrap--overlay {
+        padding: 0;
+    }
+    .carousel-wrap {
+        padding: 0;
+    }
+    .featured-nav {
+        display: none;
+    }
+    .carousel-nav {
+        display: none;
+    }
+    .testimonial-wrap {
+        grid-template-columns: 1fr;
+    }
+    .testimonial-nav {
+        display: none;
+    }
+    .testimonial-track,
+    .featured-track,
+    .upcoming-track,
+    .popular-track,
+    .city-track {
+        scroll-snap-type: none;
+    }
+    .cta-shell {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .trend-stat {
+        text-align: left;
+    }
+}
+</style>
+
+<div class="promo-toast" id="promoToast" role="status" aria-live="polite"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const promoToast = document.getElementById('promoToast');
+    let promoToastTimer = null;
+    const showPromoToast = (message, type = 'success') => {
+        if (!promoToast) return;
+        promoToast.textContent = message;
+        promoToast.classList.remove('is-success', 'is-error', 'is-visible');
+        promoToast.classList.add(type === 'error' ? 'is-error' : 'is-success');
+        void promoToast.offsetWidth;
+        promoToast.classList.add('is-visible');
+        clearTimeout(promoToastTimer);
+        promoToastTimer = setTimeout(() => {
+            promoToast.classList.remove('is-visible');
+        }, 2600);
+    };
+
+    document.querySelectorAll('.js-promo-claim-form').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('[data-claim-button]');
+            const card = form.closest('[data-promo-card]');
+            const tokenInput = form.querySelector('input[name=\"_token\"]');
+            const codeInput = form.querySelector('input[name=\"code\"]');
+            if (!button || !tokenInput || !codeInput) return;
+
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Mengklaim...';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    },
+                    body: new URLSearchParams({
+                        _token: tokenInput.value,
+                        code: codeInput.value,
+                    }),
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.message || 'Voucher gagal diklaim.');
+                }
+
+                showPromoToast(data.message || 'Voucher berhasil diklaim!');
+
+                if (card) {
+                    card.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        card.remove();
+                        const stack = document.querySelector('.promo-stack');
+                        if (stack && !stack.querySelector('[data-promo-card]')) {
+                            stack.remove();
+                        }
+                    }, 220);
+                }
+            } catch (error) {
+                showPromoToast(error.message || 'Voucher gagal diklaim.', 'error');
+                button.disabled = false;
+                button.textContent = originalText;
+                return;
+            }
+        });
+    });
+
+    const revealItems = document.querySelectorAll('.reveal');
+    if (revealItems.length) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+        revealItems.forEach((item) => observer.observe(item));
+    }
+
+    const carouselEl = document.getElementById('previewCarousel');
+    if (carouselEl && typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
+        const carouselApi = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+        const formatTime = function (seconds) {
+            const safe = Number.isFinite(seconds) && seconds >= 0 ? Math.floor(seconds) : 0;
+            const m = String(Math.floor(safe / 60)).padStart(2, '0');
+            const s = String(safe % 60).padStart(2, '0');
+            return m + ':' + s;
+        };
+
+        const bindVideoTimer = function (video) {
+            const slide = video.closest('.carousel-item');
+            const timer = slide ? slide.querySelector('[data-preview-time]') : null;
+            if (!timer) return;
+
+            const update = function () {
+                const hasValidDuration = Number.isFinite(video.duration) && video.duration > 0;
+                if (!hasValidDuration) {
+                    timer.textContent = '00:00 / --:--';
+                    return;
+                }
+
+                const current = formatTime(video.currentTime);
+                const total = formatTime(video.duration);
+                timer.textContent = current + ' / ' + total;
+            };
+
+            ['loadedmetadata', 'loadeddata', 'canplay', 'timeupdate', 'durationchange', 'seeking', 'play', 'pause'].forEach(function (eventName) {
+                video.addEventListener(eventName, update);
+            });
+
+            video.addEventListener('error', function () {
+                timer.textContent = '00:00 / --:--';
+            });
+
+            update();
+        };
+
+        const pauseAllVideos = function () {
+            carouselEl.querySelectorAll('video').forEach(function (video) {
+                video.pause();
+            });
+        };
+
+        carouselEl.addEventListener('slide.bs.carousel', pauseAllVideos);
+        carouselEl.querySelectorAll('video').forEach(bindVideoTimer);
+        carouselApi.pause();
+    }
+
+    const featuredTrack = document.getElementById('featuredTrack');
+    if (featuredTrack) {
+        document.querySelectorAll('[data-featured-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-featured-nav');
+                const scrollAmount = featuredTrack.clientWidth * 0.85;
+                featuredTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const upcomingTrack = document.getElementById('upcomingTrack');
+    if (upcomingTrack) {
+        document.querySelectorAll('[data-upcoming-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-upcoming-nav');
+                const scrollAmount = upcomingTrack.clientWidth * 0.85;
+                upcomingTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const popularTrack = document.getElementById('popularTrack');
+    if (popularTrack) {
+        document.querySelectorAll('[data-popular-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-popular-nav');
+                const scrollAmount = popularTrack.clientWidth * 0.85;
+                popularTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const cityTrack = document.getElementById('cityTrack');
+    if (cityTrack) {
+        document.querySelectorAll('[data-city-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const dir = button.getAttribute('data-city-nav');
+                const scrollAmount = cityTrack.clientWidth * 0.85;
+                cityTrack.scrollBy({
+                    left: dir === 'next' ? scrollAmount : -scrollAmount,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const testimonialTrack = document.querySelector('.testimonial-track');
+    if (testimonialTrack) {
+        const autoSlide = () => {
+            testimonialTrack.scrollBy({ left: testimonialTrack.clientWidth * 0.6, behavior: 'smooth' });
+        };
+        setInterval(autoSlide, 4500);
+
+        document.querySelectorAll('[data-testimonial-nav]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const dir = btn.getAttribute('data-testimonial-nav');
+                testimonialTrack.scrollBy({
+                    left: dir === 'next' ? testimonialTrack.clientWidth * 0.6 : -testimonialTrack.clientWidth * 0.6,
+                    behavior: 'smooth',
+                });
+            });
+        });
+    }
+
+    const trendCountEl = document.querySelector('[data-trend-count]');
+    if (trendCountEl) {
+        const animateCount = (from, to) => {
+            const start = performance.now();
+            const duration = 800;
+            const step = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const value = Math.round(from + (to - from) * progress);
+                trendCountEl.textContent = value;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            };
+            requestAnimationFrame(step);
+        };
+
+        const refreshTrend = async () => {
+            try {
+                const response = await fetch("<?php echo e(route('public.search.suggestions')); ?>?trend=1");
+                const data = await response.json();
+                if (data && typeof data.trend === 'number') {
+                    const current = parseInt(trendCountEl.textContent || '0', 10) || 0;
+                    animateCount(current, data.trend);
+                }
+            } catch (error) {
+                // ignore
+            }
+        };
+        refreshTrend();
+        setInterval(refreshTrend, 15000);
+    }
+
+    const faqSearch = document.getElementById('faqSearch');
+    if (faqSearch) {
+        faqSearch.addEventListener('input', () => {
+            const keyword = faqSearch.value.trim().toLowerCase();
+            document.querySelectorAll('.faq-accordion .accordion-item').forEach((item) => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(keyword) ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('user.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\CineTix\resources\views\public\landing.blade.php ENDPATH**/ ?>

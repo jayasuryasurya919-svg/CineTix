@@ -1,0 +1,29 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b122b"/>
+      <stop offset="55%" stop-color="#1d2f63"/>
+      <stop offset="100%" stop-color="#121f48"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="24%" cy="20%" r="34%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="78%" cy="30%" r="30%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow1)"/>
+  <rect width="1600" height="900" fill="url(#glow2)"/>
+  <g opacity="0.28" stroke="#93c5fd" stroke-width="2">
+    <line x1="0" y1="740" x2="1600" y2="740"/>
+    <line x1="0" y1="780" x2="1600" y2="780"/>
+    <line x1="0" y1="820" x2="1600" y2="820"/>
+  </g>
+  <g transform="translate(800 450)">
+    <circle r="78" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.6)" stroke-width="3"/>
+    <polygon points="-16,-28 34,0 -16,28" fill="#f8fafc"/>
+  </g>
+</svg>

@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Laporan Progress Pekerjaan - 2026-03-18</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 32px; line-height: 1.5; }
+    h1 { font-size: 24px; margin-bottom: 12px; }
+    h2 { font-size: 17px; margin-top: 26px; margin-bottom: 10px; }
+    h3 { font-size: 14px; margin-top: 18px; margin-bottom: 8px; }
+    p { margin: 0 0 10px; }
+    ul { margin: 0 0 12px 18px; }
+    li { margin-bottom: 6px; }
+    .divider { margin: 18px 0; color: #666; }
+    .box { border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px; }
+    .meta-table { width: 100%; border-collapse: collapse; }
+    .meta-table td { padding: 6px 8px; border: 1px solid #ddd; vertical-align: top; }
+    .label { width: 180px; font-weight: bold; background: #f7f7f7; }
+    .small { font-size: 12px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>LAPORAN PROGRESS PEKERJAAN</h1>
+
+  <h2>1. Informasi Umum</h2>
+  <table class="meta-table">
+    <tr>
+      <td class="label">Nama Proyek</td>
+      <td>Eventix / CineTix</td>
+    </tr>
+    <tr>
+      <td class="label">Nama Pembuat</td>
+      <td>Pratama Surya J.B</td>
+    </tr>
+    <tr>
+      <td class="label">Tanggal Laporan</td>
+      <td>18 Maret 2026</td>
+    </tr>
+    <tr>
+      <td class="label">Periode Progress</td>
+      <td>Sampai dengan 18 Maret 2026</td>
+    </tr>
+  </table>
+
+  <div class="divider">---</div>
+
+  <h2>2. Deskripsi Singkat Proyek</h2>
+  <p>Proyek ini merupakan pengembangan aplikasi pemesanan tiket event bernama Eventix / CineTix yang digunakan untuk mengelola event, jadwal, pemesanan tiket, pembayaran, serta pemantauan aktivitas admin dan user.</p>
+  <ul>
+    <li>Tujuan proyek: menyediakan sistem pemesanan tiket event yang dapat digunakan user untuk melakukan booking dan admin untuk mengelola event, jadwal, verifikasi pembayaran, serta monitoring transaksi.</li>
+    <li>Gambaran umum sistem / aplikasi: aplikasi berbasis web dengan panel admin dan panel user, mendukung manajemen venue, studio, event, jadwal, booking, pembayaran, review, wishlist, dan notifikasi.</li>
+    <li>Teknologi yang digunakan: Laravel, PHP, MySQL, Blade, Bootstrap/UI berbasis server-rendered, serta command Artisan untuk migrasi, seeding, dan maintenance data.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>3. Progress Pekerjaan</h2>
+
+  <h3>3.1 Fitur / Bagian yang Sudah Selesai</h3>
+  <ul>
+    <li>Fitur 1: struktur dasar aplikasi berjalan di local, termasuk environment Laravel, database, routing admin dan user, serta data contoh.</li>
+    <li>Fitur 2: modul booking dan kapasitas tiket, termasuk validasi agar tidak melebihi kuota saat transaksi.</li>
+    <li>Fitur 3: alur verifikasi pembayaran, mulai dari upload bukti pembayaran oleh user hingga approve / reject oleh admin.</li>
+    <li>Fitur 4: command reset data event dan seeding ulang data contoh untuk memudahkan pengujian di local.</li>
+  </ul>
+
+  <h3>3.2 Fitur / Bagian yang Sedang Dikerjakan</h3>
+  <ul>
+    <li>Fitur 1: pelengkapan dokumentasi visual dan laporan progress dalam format yang siap dibagikan.</li>
+    <li>Fitur 2: penyesuaian tampilan dan verifikasi ulang beberapa alur user-admin agar konsisten dengan kebutuhan demo / presentasi.</li>
+  </ul>
+
+  <h3>3.3 Fitur / Bagian yang Belum Dikerjakan</h3>
+  <ul>
+    <li>Fitur 1: finalisasi materi presentasi / lampiran visual dalam satu paket dokumentasi lengkap.</li>
+    <li>Fitur 2: validasi end-to-end pada skenario hosting publik dan dokumentasi akses live yang benar-benar siap cek.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>4. Detail Pengerjaan</h2>
+  <ul>
+    <li>Penjelasan teknis singkat: environment aplikasi dikembalikan ke mode local, database lokal dibuat ulang, migration dijalankan ulang, admin default dibuat ulang, dan data sample diseed untuk memastikan aplikasi dapat dipakai lagi dari local.</li>
+    <li>Perubahan atau update terbaru: penambahan field verifikasi pembayaran pada booking, perbaikan alur submit bukti pembayaran, approval / rejection oleh admin, perbaikan command expiry booking, serta penyediaan command reset event agar data demo mudah di-refresh.</li>
+    <li>Kendala yang dihadapi: sempat terjadi perpindahan konfigurasi dari mode hosting ke mode local, database lokal belum tersedia, dan tool screenshot headless PNG di Windows tidak menulis file seperti yang diharapkan.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>5. Dokumentasi (Screenshot)</h2>
+  <ul>
+    <li>Screenshot 1: Landing page local. Bukti visual tersedia pada lampiran `c:\laragon\www\CineTix\docs\screenshots\landing-local.pdf`.</li>
+    <li>Screenshot 2: Halaman admin daftar pesanan. Bukti visual tersedia pada lampiran `c:\laragon\www\CineTix\docs\screenshots\admin-pemesanans-local.pdf`.</li>
+    <li>Screenshot 3: Halaman detail pesanan admin beserta area verifikasi pembayaran. Bukti visual tersedia pada lampiran `c:\laragon\www\CineTix\docs\screenshots\admin-pemesanan-detail-local.pdf`.</li>
+    <li>Screenshot 4: Halaman pembayaran user. Bukti visual tersedia pada lampiran `c:\laragon\www\CineTix\docs\screenshots\user-payment-local.pdf`.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>6. Link Akses</h2>
+  <ul>
+    <li>Link Website / Aplikasi: `http://127.0.0.1:8000`</li>
+    <li>Link Repository (GitHub / dll): belum dicantumkan pada laporan ini.</li>
+    <li>Link Hosting / Demo: belum dicantumkan pada laporan ini.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>7. Kendala dan Solusi</h2>
+  <ul>
+    <li>Kendala: aplikasi sempat menggunakan konfigurasi hosting sehingga tidak langsung berjalan di local.</li>
+    <li>Solusi: `.env` dikembalikan ke mode local, database lokal dibuat ulang, migration dijalankan, lalu data seed dimasukkan kembali.</li>
+    <li>Kendala: database `cinetix` belum tersedia sehingga aplikasi tidak bisa bootstrap penuh.</li>
+    <li>Solusi: database dibuat manual lewat MySQL lalu seluruh migration dan seeding dijalankan ulang.</li>
+    <li>Kendala: screenshot PNG headless browser tidak berhasil tersimpan di Windows.</li>
+    <li>Solusi: dokumentasi visual dialihkan ke format PDF per halaman yang berhasil dibuat dan tetap dapat dipakai sebagai bukti visual.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>8. Rencana Selanjutnya</h2>
+  <ul>
+    <li>Rencana 1: merapikan dokumentasi akhir agar lebih siap dipakai untuk presentasi atau pelaporan formal.</li>
+    <li>Rencana 2: melakukan pengujian ulang pada alur admin dan user, khususnya booking, pembayaran, dan verifikasi.</li>
+    <li>Rencana 3: menyiapkan kembali skenario hosting / demo publik apabila diperlukan untuk pengecekan eksternal.</li>
+  </ul>
+
+  <div class="divider">---</div>
+
+  <h2>9. Penutup</h2>
+  <p>Sampai tanggal laporan ini, progres pengembangan aplikasi Eventix / CineTix sudah berada pada tahap yang cukup lanjut untuk kebutuhan demo dan pengujian local. Fitur inti seperti pengelolaan event, jadwal, booking, dan verifikasi pembayaran sudah tersedia, data contoh sudah dapat digunakan, dan aplikasi sudah bisa dijalankan kembali dari local environment.</p>
+
+  <div class="divider">---</div>
+
+  <h2>(Opsional) Tanda Tangan / Validasi</h2>
+  <p class="small">Disiapkan untuk kebutuhan validasi internal atau pelaporan resmi.</p>
+</body>
+</html>

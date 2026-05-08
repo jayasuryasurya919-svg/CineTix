@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eventix logo outline">
+  <rect width="512" height="512" fill="none"/>
+  <path d="M358 82a158 158 0 1 0 0 316c-48 0-88-40-88-88s40-88 88-88c8 0 16 1 24 3-29-47-30-106-24-143z" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M320 96l12 28 28 12-28 12-12 28-12-28-28-12 28-12 12-28z" fill="none" stroke="#E2E8F0" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M388 160l8 18 18 8-18 8-8 18-8-18-18-8 18-8 8-18z" fill="none" stroke="#E2E8F0" stroke-width="8" stroke-linejoin="round"/>
+</svg>
