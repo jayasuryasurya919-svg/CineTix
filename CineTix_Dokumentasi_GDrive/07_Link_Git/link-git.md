@@ -16,9 +16,9 @@ Perintah `git remote -v` gagal karena folder `C:\laragon\www\CineTix` tidak terb
 ## Yang perlu diisi sebelum dikumpulkan jika repo spesifik sudah ada
 
 - Repository GitHub/GitLab/Bitbucket project CineTix:
-  - `ISI_LINK_REPOSITORY_PROJECT_CINETIX_DI_SINI`
+  - `https://github.com/jayasuryasurya919-svg/CineTix`
 - Branch utama:
-  - `main` atau `master`
+  - `main`
 - Catatan akses:
   - Pastikan akun/email pembimbing sudah mendapat akses jika repo private.
 
